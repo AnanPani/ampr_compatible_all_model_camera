@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ผู้ดูแลระบบ · ANPR Command Center</title>
+<link rel="stylesheet" href="/static/style.css?v=9" />
+</head>
+<body class="login-bg">
+
+<div class="login-card">
+  <div class="login-logo" style="color:var(--gold)">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    </svg>
+  </div>
+
+  <h1>เข้าสู่ระบบผู้ดูแล</h1>
+  <p class="login-subtitle">Admin Console · ANPR Command Center</p>
+
+  <form id="login-form">
+    <label>ชื่อผู้ใช้</label>
+    <input id="username" type="text" autocomplete="username" placeholder="กรอกชื่อผู้ใช้" required autofocus />
+    <label>รหัสผ่าน</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+    <button class="btn btn-primary btn-lg" type="submit">เข้าสู่ระบบผู้ดูแล</button>
+    <div id="login-error" class="err-msg"></div>
+  </form>
+
+  <p class="muted">
+    เป็นพนักงานเก็บเงิน? <a href="/login" style="color:var(--gold)">เข้าหน้าพนักงาน →</a>
+  </p>
+</div>
+
+<script>
+if (localStorage.getItem("token")) {
+  fetch("/api/auth/me", {
+    headers: { Authorization: "Bearer " + localStorage.getItem("token") }
+  }).then(r => { if (r.ok) location.href = "/"; });
+}
+
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const errEl = document.getElementById("login-error");
+  errEl.textContent = "";
+  try {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: document.getElementById("username").value,
+        password: document.getElementById("password").value,
+        shift: "day",
+      }),
+    });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      throw new Error(d.detail || "เข้าสู่ระบบไม่สำเร็จ");
+    }
+    const data = await res.json();
+    // หน้านี้สำหรับผู้ดูแลเท่านั้น
+    if (data.role !== "admin") {
+      throw new Error("บัญชีนี้ไม่ใช่ผู้ดูแลระบบ — กรุณาเข้าที่หน้าพนักงาน");
+    }
+    localStorage.setItem("token", data.access_token);
+    localStorage.setItem("user", JSON.stringify({
+      username: data.username, role: data.role, full_name: data.full_name, shift: data.shift
+    }));
+    location.href = "/";
+  } catch (err) {
+    errEl.textContent = err.message;
+  }
+});
+</script>
+</body>
+</html>

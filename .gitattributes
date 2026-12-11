@@ -1,0 +1,5 @@
+# Windows batch / PowerShell scripts MUST use CRLF or cmd.exe fails to parse
+# labels (goto/:label) and for-loops — keep them CRLF on every checkout.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ตั้งค่า · ANPR Command Center</title>
+<link rel="stylesheet" href="/static/style.css?v=3" />
+</head>
+<body>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ic-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+    <circle cx="12" cy="13" r="4"/>
+  </symbol>
+  <symbol id="ic-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </symbol>
+  <symbol id="ic-parking" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="2"/>
+    <path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>
+  </symbol>
+  <symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+  </symbol>
+  <symbol id="ic-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+    <circle cx="9" cy="7" r="4"/>
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </symbol>
+  <symbol id="ic-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="19" y1="12" x2="5" y2="12"/>
+    <polyline points="12 19 5 12 12 5"/>
+  </symbol>
+  <symbol id="ic-log-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <polyline points="16 17 21 12 16 7"/>
+    <line x1="21" y1="12" x2="9" y2="12"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">
+      <svg><use href="#ic-settings"/></svg>
+    </span>
+    <div>
+      <h1>ตั้งค่าระบบ</h1>
+      <div class="brand-sub">System Configuration</div>
+    </div>
+  </div>
+  <div></div>
+  <div class="status-row">
+    <div class="user-info">
+      <div class="user-name" id="user-name">--</div>
+      <div class="user-role">ผู้ดูแลระบบ</div>
+    </div>
+    <a class="btn btn-secondary btn-sm" href="/">
+      <svg width="14" height="14"><use href="#ic-arrow-left"/></svg>
+      กลับหน้าหลัก
+    </a>
+    <button class="btn btn-logout" onclick="logout()">
+      <svg width="14" height="14"><use href="#ic-log-out"/></svg>
+      ออกจากระบบ
+    </button>
+  </div>
+</header>
+
+<div class="settings-container">
+
+  <a class="btn btn-secondary" href="#archive-panel">จัดการ Archive ประวัติและ Snapshot</a>
+
+  <!-- ============================================================
+       ชุดอุปกรณ์ — ยี่ห้อกล้อง / ไม้กั้น / นำทะเบียนขึ้น IPC
+       ค่าเดียวคุมทั้งระบบ (ระบบเดียวรองรับ Dahua / Excelsoo / Hikvision)
+       ============================================================ -->
+  <section class="settings-section" id="device-section">
+    <h2>🧩 ชุดอุปกรณ์ (ยี่ห้อกล้อง)</h2>
+    <p class="muted">
+      เลือกยี่ห้อกล้องที่ติดตั้งอยู่ — ระบบเดียวรองรับ <b>Dahua ITC</b>,
+      <b>Excelsoo X83E</b> และ <b>Hikvision DS-TMC200-E1</b> การเลือกยี่ห้อจะกำหนด
+      วิธีรับผลอ่านป้าย (push), วิธีสั่งเปิดไม้กั้น และวิธีนำทะเบียนขึ้นไปเก็บในตัวกล้อง
+      ให้ตรงกับอุปกรณ์จริงโดยอัตโนมัติ — บันทึกแล้วมีผลทันที ไม่ต้องรีสตาร์ท server
+    </p>
+    <div class="settings-card">
+      <div class="form-grid">
+        <label>Model ตรวจจับ (ยี่ห้อกล้อง)</label>
+        <select id="dev-vendor"></select>
+        <label>ไม้กั้น</label>
+        <select id="dev-barrier">
+          <option value="1">เปิดใช้งาน — สั่งเปิดไม้กั้นผ่านกล้อง (ตามยี่ห้อที่เลือก)</option>
+          <option value="0">ปิด — บันทึกเหตุการณ์/คิดเงินเท่านั้น ไม่สั่งไม้กั้น</option>
+        </select>
+        <label>นำทะเบียนขึ้น IPC</label>
+        <select id="dev-trust">
+          <option value="1">เปิดใช้งาน — sync ทะเบียน VIP/Member ขึ้นเก็บในกล้อง</option>
+          <option value="0">ปิด — ไม่ sync (server ตัดสินใจเปิดไม้กั้นทุกครั้ง)</option>
+        </select>
+      </div>
+      <div id="dev-summary" class="muted" style="margin-top:14px;font-size:13px;line-height:1.8"></div>
+      <div style="margin-top: 16px; display:flex; align-items:center; gap:12px;">
+        <button class="btn btn-primary" id="dev-save-btn" onclick="saveDeviceSettings()">บันทึกชุดอุปกรณ์</button>
+        <span class="muted" style="font-size:13px">มีผลกับกล้องทุกตัวทันที</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ส่วน Server address (สำหรับ Push) -->
+  <section class="settings-section">
+    <h2>
+      <svg><use href="#ic-settings"/></svg>
+      ที่อยู่ Server (สำหรับโหมด Push)
+    </h2>
+    <p class="muted">กรอก IP จริงของเครื่องที่รันระบบนี้ในวง LAN และ Port ที่เปิดไว้ — กล้องในโหมด Push จะส่ง event มาที่ที่อยู่นี้ (ห้ามใช้ localhost) ค่านี้ใช้ประกอบ Push URL ของกล้องทุกตัว (path ขึ้นกับยี่ห้อที่เลือกด้านบน)</p>
+    <div class="settings-card">
+      <div class="form-grid">
+        <label>Server IP *</label>
+        <input id="srv-ip" type="text" placeholder="192.168.1.10" />
+        <label>Server Port</label>
+        <input id="srv-port" type="number" min="1" max="65535" value="8000" />
+      </div>
+      <div class="push-info" style="margin-top:12px;">
+        Push URL ที่กล้องจะใช้ (ตัวอย่าง):
+        <code id="srv-preview" style="font-family:monospace;">—</code>
+      </div>
+      <div style="margin-top: 16px; display:flex; align-items:center; gap:12px;">
+        <button id="srv-save-btn" class="btn btn-primary" onclick="saveServerAddress()">บันทึก</button>
+        <span id="srv-status" class="muted" style="font-size:13px;"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ส่วนที่ 1: ตั้งค่ากล้อง -->
+  <section class="settings-section">
+    <h2>
+      <svg><use href="#ic-camera"/></svg>
+      ตั้งค่ากล้อง
+    </h2>
+    <p class="muted">เปลี่ยน IP / รหัสผ่าน / เปิด-ปิดกล้องได้ทันที — เมื่อบันทึก ระบบจะ restart listener อัตโนมัติ</p>
+    <div id="cameras-list"></div>
+  </section>
+
+  <!-- ส่วนตรวจสอบการรับ event จากกล้อง (Push) — ใช้แก้เคส "รถวิ่งแล้วไม่มีทะเบียน" -->
+  <section class="settings-section">
+    <h2>📡 ตรวจสอบการรับ event จากกล้อง (Push)</h2>
+    <p class="muted">
+      ใช้ตรวจว่า event ที่กล้องส่งมาเข้าถึง server หรือยัง — ถ้ารถวิ่งผ่านแล้วไม่มีทะเบียนขึ้น
+      ให้กดตรวจตรงนี้ ระบบจะบอก Push URL ที่ต้องตั้งในกล้อง, เวลาที่ได้รับ push ล่าสุด,
+      ทะเบียนล่าสุด และจำนวน push ที่ถูกปฏิเสธ (เพราะยี่ห้อใน Settings ไม่ตรงกับกล้อง)
+    </p>
+    <div class="settings-card">
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-primary" id="push-diag-btn" onclick="loadPushDiagnostics(true)">
+          🔍 ตรวจสอบตอนนี้
+        </button>
+        <span id="push-diag-hint" class="muted" style="font-size:13px"></span>
+      </div>
+      <div id="push-diag-result" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- ส่วนเปิดไม้กั้นแบบเร็ว: sync ทะเบียน VIP/Member ที่จ่ายแล้วลงตัวกล้องเอง -->
+  <section class="settings-section">
+    <h2>⚡ ไม้กั้นเปิดเร็ว (Local Trust List)</h2>
+    <p class="muted">
+      ระบบ sync ทะเบียน VIP และ Member ที่จ่ายแล้ว ขึ้นไปเก็บในตัวกล้องเองทุก ~15 นาที
+      (กล้องจะเปิดไม้กั้นได้ทันทีโดยไม่ต้องรอ server ตัดสินใจ) — วิธีที่ใช้ขึ้นกับยี่ห้อที่เลือก:
+      Dahua = TrafficRedList, Hikvision = VCL, Excelsoo = whitelist_data (ส่งตอน heartbeat)
+      กดปุ่มนี้ถ้าอยากให้สมาชิกที่เพิ่งเพิ่ม/เพิ่งจ่ายเงิน เปิดไม้กั้นได้เร็วทันทีโดยไม่ต้องรอรอบถัดไป
+      <br><b>ปิดสวิตช์ "นำทะเบียนขึ้น IPC" ในหัวข้อชุดอุปกรณ์</b> ถ้าไม่ต้องการใช้ฟีเจอร์นี้
+    </p>
+    <button class="btn btn-primary" id="trust-list-sync-btn" onclick="syncTrustListNow()">
+      ⚡ Sync ตอนนี้
+    </button>
+    <div id="trust-list-sync-result" style="margin-top:10px;font-size:13px;color:#555;"></div>
+  </section>
+
+  <!-- ส่วนป้าย LED ในตัวกล้อง (เฉพาะยี่ห้อ Hikvision — ซ่อนอัตโนมัติเมื่อเลือกยี่ห้ออื่น) -->
+  <section class="settings-section" id="led-section">
+    <h2>💡 ป้าย LED (แถบข้อความในตัวกล้อง)</h2>
+    <p class="muted">
+      ตั้งข้อความที่ป้าย LED ในตัวกล้องแสดงอัตโนมัติแยกตามสถานการณ์ — ใช้
+      <code>{plate}</code> <code>{owner}</code> <code>{room}</code> <code>{fee}</code>
+      <code>{duration}</code> แทนค่าที่ระบบเติมให้เอง
+      ⚠️ กล้องรองรับได้จริงแค่ 3 สถานะ: Registered Vehicle Passing Mode (ทะเบียนรู้จักแล้ว —
+      VIP/Member), Temporary Vehicle Passing Mode (ทะเบียนไม่รู้จัก — Visitor/Blocked/ค่าจอด) และ
+      Idle Mode (ไม่มีรถ) — แยกข้อความได้ตามทิศทาง (เข้า/ออก) อีกชั้น เพราะจอเข้า/ออกเป็นคนละตัว
+      กัน แต่ยังเป็นข้อความรวมต่อสถานะ ไม่ใช่ต่อคน/ทะเบียนเจาะจง
+    </p>
+
+    <div class="settings-card">
+      <label style="display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:14px">
+        <input type="checkbox" id="led-enabled" style="width:auto" />
+        เปิดใช้งานป้าย LED ทั้งระบบ
+      </label>
+
+      <div id="led-scenes"></div>
+
+      <div style="margin-top:16px;text-align:right">
+        <button class="btn btn-primary" onclick="saveLedConfig()">💾 บันทึกป้าย LED</button>
+      </div>
+    </div>
+
+    <div class="settings-card" style="margin-top:14px">
+      <h3 style="margin:0 0 10px">🔌 ทดสอบส่งข้อความไปกล้องจริง</h3>
+      <p class="muted" style="font-size:12px;margin:0 0 10px">
+        sid 1 = Temporary vehicle passing mode (ไม่รู้จัก) · sid 2 = Idle mode (ไม่มีรถ)
+        · sid 3 = Registered passing mode (VIP/Member)
+      </p>
+      <div class="form-grid">
+        <label>กล้อง</label>
+        <select id="led-test-camera"></select>
+        <label>Scene (sid)</label>
+        <select id="led-test-sid">
+          <option value="1">sid 1 — Temporary vehicle passing mode</option>
+          <option value="2">sid 2 — Idle mode</option>
+          <option value="3">sid 3 — Registered passing mode</option>
+        </select>
+        <label>ข้อความทดสอบ (บรรทัดบน)</label>
+        <input id="led-test-message" type="text" value="ทดสอบระบบ LED" maxlength="40" />
+        <label>บรรทัดล่าง (ว่าง = ไม่แตะ คงวันที่-เวลาเดิม)</label>
+        <input id="led-test-message2" type="text" value="" maxlength="40" placeholder="ปล่อยว่างไว้ถ้าไม่อยากเปลี่ยน" />
+      </div>
+      <div style="margin-top:12px">
+        <button class="btn btn-secondary" onclick="testLedMessage()">📤 ส่งทดสอบ</button>
+      </div>
+      <pre id="led-test-result" style="margin-top:12px;font-size:12px;white-space:pre-wrap;
+           background:#f5f5f5;padding:10px;border-radius:6px;display:none;"></pre>
+    </div>
+  </section>
+
+  <!-- ส่วน Parking capacity -->
+  <section class="settings-section">
+    <h2>
+      <svg><use href="#ic-parking"/></svg>
+      ความจุลานจอด
+    </h2>
+    <p class="muted">กำหนดจำนวนช่องจอดสูงสุด — ระบบจะใช้คำนวณ "ว่าง / เต็ม" ในหน้า Live Monitor</p>
+    <div class="settings-card">
+      <div class="form-grid">
+        <label>รถยนต์ (คัน)</label>
+        <input id="cap-car" type="number" min="0" value="100" />
+        <label>จักรยานยนต์ (คัน)</label>
+        <input id="cap-mc" type="number" min="0" value="50" />
+      </div>
+      <div style="margin-top: 16px;">
+        <button class="btn btn-primary" onclick="saveCapacity()">บันทึก</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ส่วน ANPR — เกณฑ์ความมั่นใจการอ่านป้าย -->
+  <section class="settings-section">
+    <h2>
+      <svg><use href="#ic-camera"/></svg>
+      ความแม่นยำการอ่านป้าย (ANPR)
+    </h2>
+    <p class="muted">ถ้าความมั่นใจของกล้องต่ำกว่าค่านี้ (มักเกิดตอนฝนตก/แสงน้อย) ระบบจะเตือนแคชเชียร์ให้ตรวจทะเบียนจากรูปก่อนเก็บเงิน</p>
+    <div class="settings-card">
+      <div class="form-grid">
+        <label>เกณฑ์ความมั่นใจขั้นต่ำ (%)</label>
+        <input id="anpr-threshold" type="number" min="0" max="100" value="80" />
+        <label>กรองทะเบียนซ้ำ (วินาที)</label>
+        <input id="anpr-dup-seconds" type="number" min="0" max="3600" value="30" />
+      </div>
+      <p class="muted" style="margin-top:8px">
+        เกณฑ์ความมั่นใจ: แนะนำ 75–85% · ตั้ง 0 = ปิดการเตือน<br>
+        กรองทะเบียนซ้ำ: ป้ายเดิมจากกล้องเดิมภายในกี่วินาทีให้นับเป็นครั้งเดียว (กันกล้องยิงรัว ๆ ตอนรถจอดค้าง) · แนะนำ 30–60 · ตั้ง 0 = ปิดการกรอง
+      </p>
+      <div style="margin-top: 16px;">
+        <button class="btn btn-primary" onclick="saveAnprConfig()">บันทึก</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ส่วน Export / Import ข้อมูล -->
+  <section class="settings-section">
+    <h2>
+      <svg><use href="#ic-parking"/></svg>
+      Export / Import ข้อมูล
+    </h2>
+    <p class="muted">สำรอง/นำเข้าข้อมูลด้วยไฟล์ Excel (.xlsx)</p>
+    <div class="settings-card">
+      <h3 style="margin:0 0 8px;font-size:14px">⬇ Export ทั้งระบบ</h3>
+      <p class="muted" style="margin-bottom:12px">
+        ดาวน์โหลดทุกตาราง — 1 ชีต = 1 ตาราง (เหตุการณ์ ANPR, รายการทะเบียน, สมาชิก,
+        ผู้ใช้, ตั้งค่ากล้อง, การเก็บเงิน, การชำระเงินสมาชิก, ตราประทับ, ค่าตั้งค่าระบบ)
+      </p>
+      <button class="btn btn-primary" onclick="exportAllTables()">⬇ ดาวน์โหลด Excel</button>
+
+      <hr style="border:none;border-top:1px solid var(--border-soft);margin:18px 0" />
+
+      <h3 style="margin:0 0 8px;font-size:14px">⬆ Import รายการทะเบียน + สมาชิก</h3>
+      <p class="muted" style="margin-bottom:12px">
+        อัปโหลดไฟล์ .xlsx ที่มีชีต <code>members</code> และ/หรือ <code>plate_list</code> —
+        ระบบจะ <b>อัปเดตของเดิม</b> (สมาชิกตรงด้วย <code>code</code>, ทะเบียนตรงด้วย
+        <code>license_plate</code>) และเพิ่มแถวใหม่ที่ยังไม่มี ·
+        ผูกทะเบียนเข้าสมาชิกได้ด้วยคอลัมน์ <code>member_code</code><br>
+        <span style="color:var(--warn)">เฉพาะ 2 ชีตนี้เท่านั้น — ตารางอื่นในไฟล์จะถูกข้าม</span>
+      </p>
+      <input id="import-file" type="file" accept=".xlsx,.xlsm" style="margin-bottom:12px" />
+      <div>
+        <button class="btn btn-primary" onclick="importTables()">⬆ นำเข้าข้อมูล</button>
+      </div>
+      <div id="import-result" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- ส่วน Backup / Restore ฐานข้อมูล -->
+  <section class="settings-section">
+    <h2>
+      <svg><use href="#ic-lock"/></svg>
+      สำรอง / กู้คืนฐานข้อมูล (Backup / Restore)
+    </h2>
+    <p class="muted">สำรองหรือกู้คืนฐานข้อมูลทั้งระบบ (ไฟล์ SQLite .db)</p>
+    <div class="settings-card">
+      <h3 style="margin:0 0 8px;font-size:14px">⬇ สำรองข้อมูล (Backup)</h3>
+      <p class="muted" style="margin-bottom:12px">ดาวน์โหลดไฟล์ฐานข้อมูลทั้งหมด เก็บไว้กู้คืนภายหลังได้</p>
+      <button class="btn btn-primary" onclick="backupDatabase()">⬇ ดาวน์โหลด Backup (.db)</button>
+
+      <hr style="border:none;border-top:1px solid var(--border-soft);margin:18px 0" />
+
+      <h3 style="margin:0 0 8px;font-size:14px;color:var(--danger)">⚠ กู้คืนข้อมูล (Restore)</h3>
+      <p class="muted" style="margin-bottom:12px">
+        อัปโหลดไฟล์ backup (.db) เพื่อ<b>เขียนทับฐานข้อมูลปัจจุบันทั้งหมด</b> —
+        ระบบจะสำรองของเดิมให้อัตโนมัติก่อนเขียนทับ ·
+        <span style="color:var(--warn)">ต้องรีสตาร์ท server หลังกู้คืน</span>
+      </p>
+      <input id="restore-file" type="file" accept=".db,.sqlite,.sqlite3" style="margin-bottom:12px" />
+      <div>
+        <button class="btn btn-danger" onclick="restoreDatabase()">⚠ กู้คืนฐานข้อมูล</button>
+      </div>
+      <div id="restore-result" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- ส่วนที่ 2: เปลี่ยนรหัสผ่าน -->
+  <section class="settings-section">
+    <h2>
+      <svg><use href="#ic-lock"/></svg>
+      เปลี่ยนรหัสผ่านของฉัน
+    </h2>
+    <div class="settings-card">
+      <div class="form-grid">
+        <label>รหัสผ่านเดิม</label>
+        <input id="cp-old" type="password" />
+        <label>รหัสผ่านใหม่</label>
+        <input id="cp-new" type="password" />
+        <label>ยืนยันรหัสใหม่</label>
+        <input id="cp-confirm" type="password" />
+      </div>
+      <div style="margin-top: 16px;">
+        <button class="btn btn-primary" onclick="changePassword()">เปลี่ยนรหัสผ่าน</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ส่วนที่ 3: ผู้ใช้ในระบบ (admin only) -->
+  <section class="settings-section" id="users-section" style="display:none;">
+    <h2>
+      <svg><use href="#ic-users"/></svg>
+      ผู้ใช้ในระบบ
+    </h2>
+    <table class="history-table">
+      <thead><tr>
+        <th>ID</th><th>Username</th><th>ชื่อเต็ม</th><th>Role</th>
+        <th>สถานะ</th><th>เพิ่มเมื่อ</th><th>เข้าใช้ล่าสุด</th>
+      </tr></thead>
+      <tbody id="users-body"></tbody>
+    </table>
+  </section>
+
+</div>
+
+<div id="toast" class="toast"></div>
+<section class="settings-section" id="archive-panel" hidden style="max-width:1100px;margin:24px auto"></section>
+<script src="/static/settings.js?v=15"></script>
+<script src="/static/archive.js?v=1"></script>
+</body>
+</html>

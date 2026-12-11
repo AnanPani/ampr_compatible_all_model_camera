@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual env
+venv/
+env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Runtime data (don't track DB / captured images)
+app/db/
+*.db
+*.db-journal
+app/static/snapshots/
+app/static/member_photos/
+
+# Logs
+*.log
+logs/
+archives/
+tmp/pdfs/
+
+# Secrets
+.env
+.env.local

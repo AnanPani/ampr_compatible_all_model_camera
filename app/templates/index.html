@@ -1,0 +1,2240 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ANPR Command Center</title>
+<link rel="stylesheet" href="/static/style.css?v=27" />
+<!-- SheetJS (Excel export) — โหลดแบบ async เพื่อไม่ให้หน้าเว็บค้างถ้าอินเทอร์เน็ตของหน้างานล่ม
+     (ระบบนี้ทำงานในวง LAN เป็นหลัก — ถ้าโหลดไม่ได้ ปุ่ม export จะแจ้งเตือนแทน ไม่กระทบหน้าจอ) -->
+<script async src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<!-- SVG icon definitions (hidden) -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ic-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+    <circle cx="12" cy="13" r="4"/>
+  </symbol>
+  <symbol id="ic-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="3" width="20" height="14" rx="2"/>
+    <line x1="8" y1="21" x2="16" y2="21"/>
+    <line x1="12" y1="17" x2="12" y2="21"/>
+  </symbol>
+  <symbol id="ic-dollar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="1" x2="12" y2="23"/>
+    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+  </symbol>
+  <symbol id="ic-parking" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="2"/>
+    <path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>
+  </symbol>
+  <symbol id="ic-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/>
+    <polyline points="12 6 12 12 16 14"/>
+  </symbol>
+  <symbol id="ic-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+  </symbol>
+  <symbol id="ic-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/>
+    <line x1="8" y1="10" x2="16" y2="10"/>
+    <line x1="8" y1="14" x2="16" y2="14"/>
+  </symbol>
+  <symbol id="ic-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </symbol>
+  <symbol id="ic-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h13l3 4v3a2 2 0 0 1-2 2h-1"/>
+    <circle cx="7.5" cy="17.5" r="2.5"/>
+    <circle cx="17.5" cy="17.5" r="2.5"/>
+  </symbol>
+  <symbol id="ic-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="7" y1="17" x2="17" y2="7"/>
+    <polyline points="7 7 17 7 17 17"/>
+  </symbol>
+  <symbol id="ic-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+    <circle cx="9" cy="7" r="4"/>
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </symbol>
+  <symbol id="ic-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/>
+    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+  </symbol>
+  <symbol id="ic-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="2"/>
+    <circle cx="8.5" cy="8.5" r="1.5"/>
+    <polyline points="21 15 16 10 5 21"/>
+  </symbol>
+  <symbol id="ic-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+    <circle cx="12" cy="10" r="3"/>
+  </symbol>
+  <symbol id="ic-log-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+    <polyline points="16 17 21 12 16 7"/>
+    <line x1="21" y1="12" x2="9" y2="12"/>
+  </symbol>
+  <symbol id="ic-bar-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="18" y1="20" x2="18" y2="10"/>
+    <line x1="12" y1="20" x2="12" y2="4"/>
+    <line x1="6" y1="20" x2="6" y2="14"/>
+  </symbol>
+  <symbol id="ic-pie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
+    <path d="M22 12A10 10 0 0 0 12 2v10z"/>
+  </symbol>
+  <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="8"/>
+    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+  </symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="5" x2="12" y2="19"/>
+    <line x1="5" y1="12" x2="19" y2="12"/>
+  </symbol>
+  <symbol id="ic-video-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/>
+    <line x1="1" y1="1" x2="23" y2="23"/>
+  </symbol>
+</svg>
+
+<!-- ============================== TOP BAR ============================== -->
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">
+      <svg><use href="#ic-camera"/></svg>
+    </span>
+    <div>
+      <h1>ANPR Command Center</h1>
+      <div class="brand-sub" id="brand-sub">ANPR · LPR</div>
+    </div>
+  </div>
+
+  <div class="topbar-center">
+    <select class="lot-select">
+      <option>ที่จอดรถหลัก</option>
+    </select>
+    <span class="lot-badge">
+      <svg width="12" height="12"><use href="#ic-pin"/></svg>
+      ค่าเริ่มต้น
+    </span>
+  </div>
+
+  <div class="status-row">
+    <span id="ws-status" class="ws-status">⚪</span>
+    <div class="user-info">
+      <div class="user-name" id="user-name">--</div>
+      <div class="user-role" id="user-role">เจ้าหน้าที่รักษาความปลอดภัย</div>
+    </div>
+    <button class="btn btn-logout" onclick="logout()">
+      <svg width="14" height="14"><use href="#ic-log-out"/></svg>
+      ออกจากระบบ
+    </button>
+  </div>
+</header>
+
+<!-- ============================== LAYOUT ============================== -->
+<div class="layout">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <!-- ===== เมนูพนักงาน (User) ===== -->
+    <div class="sidebar-label" data-role="user">หน้าใช้งาน</div>
+    <a class="side-item" data-view="dashboard" data-role="user">
+      <span class="ico"><svg><use href="#ic-monitor"/></svg></span>
+      <span>Snap Monitor</span>
+    </a>
+    <a class="side-item" data-view="cashier" data-role="user">
+      <span class="ico"><svg><use href="#ic-dollar"/></svg></span>
+      <span>เก็บเงิน</span>
+    </a>
+    <a class="side-item" data-view="receipts" data-role="user">
+      <span class="ico"><svg><use href="#ic-receipt"/></svg></span>
+      <span>ใบเสร็จย้อนหลัง</span>
+    </a>
+    <a class="side-item" data-view="parking" data-role="user">
+      <span class="ico"><svg><use href="#ic-parking"/></svg></span>
+      <span>ที่จอดรถ</span>
+    </a>
+    <a class="side-item" data-view="history" data-role="user">
+      <span class="ico"><svg><use href="#ic-history"/></svg></span>
+      <span>ประวัติเข้า-ออก</span>
+    </a>
+    <a class="side-item" data-view="my-shift" data-role="user">
+      <span class="ico"><svg><use href="#ic-bar-chart"/></svg></span>
+      <span>ปิดกะ / ส่งยอด</span>
+    </a>
+    <a class="side-item" data-view="equipment">
+      <span class="ico"><svg><use href="#ic-settings"/></svg></span>
+      <span>แจ้งซ่อม / อุปกรณ์</span>
+    </a>
+
+    <!-- ===== เมนูผู้ดูแล (Admin) ===== -->
+    <div class="sidebar-label" data-role="admin">ภาพรวม</div>
+    <a class="side-item" data-view="reports" data-role="admin">
+      <span class="ico"><svg><use href="#ic-bar-chart"/></svg></span>
+      <span>รายงานยอดจอด</span>
+    </a>
+    <a class="side-item" data-view="monthly" data-role="admin">
+      <span class="ico"><svg><use href="#ic-bar-chart"/></svg></span>
+      <span>รายงานรายเดือน</span>
+    </a>
+    <a class="side-item" data-view="stamp-day" data-role="admin">
+      <span class="ico"><svg><use href="#ic-receipt"/></svg></span>
+      <span>ตราประทับ-รายวัน</span>
+    </a>
+    <a class="side-item" data-view="stamp-month" data-role="admin">
+      <span class="ico"><svg><use href="#ic-receipt"/></svg></span>
+      <span>ตราประทับ-รายเดือน</span>
+    </a>
+    <a class="side-item" data-view="stamp-year" data-role="admin">
+      <span class="ico"><svg><use href="#ic-receipt"/></svg></span>
+      <span>ตราประทับ-รายปี</span>
+    </a>
+    <a class="side-item" data-view="transactions" data-role="admin">
+      <span class="ico"><svg><use href="#ic-receipt"/></svg></span>
+      <span>รายงานสลิป/ธุรกรรม</span>
+    </a>
+    <a class="side-item" data-view="shift-summary" data-role="admin">
+      <span class="ico"><svg><use href="#ic-receipt"/></svg></span>
+      <span>สรุปยอดรายการ</span>
+    </a>
+    <a class="side-item" data-view="history" data-role="admin">
+      <span class="ico"><svg><use href="#ic-history"/></svg></span>
+      <span>ประวัติเข้า-ออก</span>
+    </a>
+    <a class="side-item" data-view="users" data-role="admin">
+      <span class="ico"><svg><use href="#ic-users"/></svg></span>
+      <span>จัดการผู้ใช้</span>
+    </a>
+    <a class="side-item" data-view="members" data-role="admin">
+      <span class="ico"><svg><use href="#ic-users"/></svg></span>
+      <span>สมาชิก/ผู้พักอาศัย</span>
+    </a>
+    <a class="side-item" data-view="overdue" data-role="admin">
+      <span class="ico"><svg><use href="#ic-dollar"/></svg></span>
+      <span>ค้างชำระ</span>
+    </a>
+    <a class="side-item" data-view="plates" data-role="admin">
+      <span class="ico"><svg><use href="#ic-shield"/></svg></span>
+      <span>รายชื่อป้าย</span>
+    </a>
+
+    <div class="side-divider" data-role="admin"></div>
+    <div class="sidebar-label" data-role="admin">ตั้งค่า</div>
+    <a class="side-item" data-view="pricing" data-role="admin">
+      <span class="ico"><svg><use href="#ic-dollar"/></svg></span>
+      <span>กฎคิดเงิน</span>
+    </a>
+    <a class="side-item" data-view="stamps" data-role="admin">
+      <span class="ico"><svg><use href="#ic-receipt"/></svg></span>
+      <span>ตราประทับ</span>
+    </a>
+    <a class="side-item" data-view="discount" data-role="admin">
+      <span class="ico"><svg><use href="#ic-dollar"/></svg></span>
+      <span>ส่วนลดตราประทับ</span>
+    </a>
+    <a class="side-item" data-view="receipt" data-role="admin">
+      <span class="ico"><svg><use href="#ic-receipt"/></svg></span>
+      <span>ตั้งค่าสลิป</span>
+    </a>
+    <a class="side-item" data-view="site" data-role="admin">
+      <span class="ico"><svg><use href="#ic-parking"/></svg></span>
+      <span>ตั้งค่าลานจอด</span>
+    </a>
+    <a class="side-item" href="/settings" data-role="admin">
+      <span class="ico"><svg><use href="#ic-settings"/></svg></span>
+      <span>ตั้งค่ากล้อง</span>
+    </a>
+    <a class="side-item" data-view="reset" data-role="admin">
+      <span class="ico"><svg><use href="#ic-settings"/></svg></span>
+      <span>ตั้งค่าระบบรีเซ็ต</span>
+    </a>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+
+    <!-- =============== DASHBOARD (Snap Monitor) =============== -->
+    <section class="view active" id="view-dashboard">
+
+      <!-- 4 stat cards -->
+      <div class="stat-grid" data-role="admin">
+        <div class="stat-card stat-in">
+          <div class="stat-icon">
+            <svg><use href="#ic-car"/></svg>
+          </div>
+          <div>
+            <div class="stat-label">รถเข้าวันนี้</div>
+            <div class="stat-big"><span id="st-in">0</span> <small>คัน</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-out">
+          <div class="stat-icon">
+            <svg><use href="#ic-arrow-up-right"/></svg>
+          </div>
+          <div>
+            <div class="stat-label">รถออกวันนี้</div>
+            <div class="stat-big"><span id="st-out">0</span> <small>คัน</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-member">
+          <div class="stat-icon">
+            <svg><use href="#ic-users"/></svg>
+          </div>
+          <div>
+            <div class="stat-label">สมาชิกทั้งหมด</div>
+            <div class="stat-big"><span id="st-member">0</span> <small>คน</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-black">
+          <div class="stat-icon">
+            <svg><use href="#ic-ban"/></svg>
+          </div>
+          <div>
+            <div class="stat-label">รถในบัญชีดำ</div>
+            <div class="stat-big"><span id="st-black">0</span> <small>คัน</small></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- camera section + feed -->
+      <div class="cam-feed-row">
+        <div class="cam-section">
+          <div class="section-header">
+            <h2>
+              <svg><use href="#ic-camera"/></svg>
+              ภาพสดจากกล้อง
+            </h2>
+            <span class="online-pill" id="online-pill">0/0 ออนไลน์</span>
+          </div>
+          <div id="cam-grid-area" class="cam-grid"></div>
+
+          <!-- Keycard มอเตอร์ไซค์ (booth) — เครื่องอ่านโฟกัสที่นี่ แตะบัตรแล้วเด้ง popup -->
+          <div id="mc-keycard-panel" style="display:flex; align-items:center; gap:12px;
+               margin-top:14px; padding:12px 16px; background:rgba(168,85,247,.08);
+               border:1px solid rgba(168,85,247,.35); border-radius:10px;">
+            <span style="font-weight:600; white-space:nowrap;">🏍️ Keycard มอเตอร์ไซค์</span>
+            <input id="mc-keycard-display" type="text" readonly tabindex="-1"
+                   placeholder="แตะบัตรที่เครื่องอ่านได้เลย…"
+                   style="flex:1; font-family:monospace; font-size:16px; letter-spacing:1px;" />
+            <button class="btn btn-secondary btn-sm" onclick="openKeycardModal(document.getElementById('mc-keycard-display').value)">
+              กรอกเอง
+            </button>
+          </div>
+
+          <!-- กรอกทะเบียน Manual (เขียว=ขาเข้า / แดง=ขาออก) — เผื่อกล้องอ่านไม่ได้ -->
+          <div style="display:flex; gap:12px; margin-top:12px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:240px; background:rgba(34,197,94,.12);
+                 border:1px solid #22c55e; border-radius:10px; padding:12px;">
+              <div style="font-weight:600; color:#22c55e; margin-bottom:8px;">→ ขาเข้า · เลขทะเบียน</div>
+              <input id="manual-in-plate" type="text" placeholder="พิมพ์ทะเบียน เช่น กง 9666"
+                     onkeydown="if(event.key==='Enter')manualEntry('in',true)"
+                     style="width:100%; box-sizing:border-box; font-size:16px;" />
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <button class="btn btn-secondary btn-sm" style="flex:1" onclick="manualEntry('in',false)">💾 บันทึก</button>
+                <button class="btn btn-primary btn-sm" style="flex:1" onclick="manualEntry('in',true)">🚪 เปิดไม้กั้น</button>
+              </div>
+            </div>
+            <div style="flex:1; min-width:240px; background:rgba(239,68,68,.12);
+                 border:1px solid #ef4444; border-radius:10px; padding:12px;">
+              <div style="font-weight:600; color:#ef4444; margin-bottom:8px;">← ขาออก · เลขทะเบียน</div>
+              <input id="manual-out-plate" type="text" placeholder="พิมพ์ทะเบียน เช่น กง 9666"
+                     onkeydown="if(event.key==='Enter')manualEntry('out',true)"
+                     style="width:100%; box-sizing:border-box; font-size:16px;" />
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <button class="btn btn-primary btn-sm" style="flex:1" onclick="manualEntry('out',true)">💰 คิดเงิน + เปิดไม้กั้น</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="feed-aside">
+          <div class="section-header">
+            <h2>
+              <svg><use href="#ic-history"/></svg>
+              เหตุการณ์ล่าสุด
+            </h2>
+            <button class="btn btn-feed-more" onclick="showView('history')">ดูทั้งหมด</button>
+          </div>
+          <div id="event-feed-list" class="feed-list"></div>
+        </aside>
+      </div>
+
+      <!-- bottom 3 widgets -->
+      <div class="widget-grid" data-role="admin">
+        <div class="widget">
+          <h3>สถิติการเข้า-ออกวันนี้</h3>
+          <div class="widget-legend">
+            <span><i class="dot dot-in"></i>เข้า</span>
+            <span><i class="dot dot-out"></i>ออก</span>
+          </div>
+          <svg id="hourly-chart" viewBox="0 0 720 200" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="widget">
+          <h3>ประเภทรถที่เข้าใช้บริการ</h3>
+          <div class="donut-row">
+            <svg id="type-donut" viewBox="0 0 120 120" width="120" height="120"></svg>
+            <div id="type-legend" class="donut-legend"></div>
+          </div>
+        </div>
+
+        <div class="widget">
+          <h3>สรุปการเข้า-ออกประจำวัน</h3>
+          <div class="summary-row">
+            <svg><use href="#ic-car"/></svg>
+            <span>รถเข้าทั้งหมด</span>
+            <b id="sum-in">0</b><small>คัน</small>
+          </div>
+          <div class="summary-row">
+            <svg><use href="#ic-arrow-up-right"/></svg>
+            <span>รถออกทั้งหมด</span>
+            <b id="sum-out">0</b><small>คัน</small>
+          </div>
+          <div class="summary-row">
+            <svg><use href="#ic-parking"/></svg>
+            <span>ยังจอดอยู่</span>
+            <b id="sum-inside">0</b><small>คัน</small>
+          </div>
+          <div class="summary-row">
+            <svg><use href="#ic-bar-chart"/></svg>
+            <span>ใช้พื้นที่</span>
+            <b id="sum-pct">0</b><small>%</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============== Parking inside =============== -->
+    <section class="view" id="view-parking">
+      <div class="section-header">
+        <h2>
+          <svg><use href="#ic-parking"/></svg>
+          รถที่ยังจอดอยู่ในลาน
+        </h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="online-pill" id="inside-count-pill">0 คัน</span>
+          <span class="online-pill" id="inside-count-car" title="รถยนต์">🚗 0</span>
+          <span class="online-pill" id="inside-count-mc" title="มอเตอร์ไซค์">🏍️ 0</span>
+        </div>
+      </div>
+      <div class="filter-row">
+        <select id="pk-filter-level" onchange="renderParking()">
+          <option value="">ทุกระดับ</option>
+          <option value="vip">🌟 VIP</option>
+          <option value="member">👤 Member</option>
+          <option value="visitor">🚶 Visitor</option>
+        </select>
+        <select id="pk-filter-type" onchange="renderParking()">
+          <option value="">ทุกประเภทรถ</option>
+          <option value="car">🚗 รถยนต์</option>
+          <option value="motorcycle">🏍️ มอเตอร์ไซค์</option>
+        </select>
+        <input id="pk-search" type="text" placeholder="ค้นหาทะเบียน/เจ้าของ..." oninput="renderParking()" />
+        <button class="btn btn-secondary" data-role="admin" onclick="exportTable('tbl-parking','รถที่ยังจอดอยู่ในลาน',{skipLastCol:true})">
+          📊 Export Excel
+        </button>
+        <button class="btn btn-secondary" data-role="admin" onclick="printTable('tbl-parking','รถที่ยังจอดอยู่ในลาน',{skipLastCol:true})">
+          🖨️ พิมพ์
+        </button>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="tbl-parking">
+          <thead><tr>
+            <th>ป้ายทะเบียน</th><th>ประเภท</th><th>ระดับ</th><th>เจ้าของ</th>
+            <th>กล้องเข้า</th><th>เข้าเมื่อ</th><th>ระยะเวลา</th><th>สถานะ</th><th>ภาพ</th>
+          </tr></thead>
+          <tbody id="parking-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =============== History =============== -->
+    <section class="view" id="view-history">
+      <div class="section-header">
+        <h2>
+          <svg><use href="#ic-history"/></svg>
+          ประวัติเข้า-ออก
+        </h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="online-pill" id="history-count-pill">0 รายการ</span>
+          <span class="online-pill" id="history-count-car" title="รถยนต์">🚗 0</span>
+          <span class="online-pill" id="history-count-mc" title="มอเตอร์ไซค์">🏍️ 0</span>
+        </div>
+      </div>
+      <div class="filter-row">
+        <select id="f-member">
+          <option value="">ทุกระดับสมาชิก</option>
+          <option value="vip">🌟 VIP</option>
+          <option value="member">👤 Member</option>
+          <option value="visitor">🚶 Visitor</option>
+        </select>
+        <select id="f-vehicle" onchange="renderHistory()">
+          <option value="">ทุกประเภทรถ</option>
+          <option value="car">🚗 รถยนต์</option>
+          <option value="motorcycle">🏍️ มอเตอร์ไซค์</option>
+        </select>
+        <input id="f-plate" type="text" placeholder="ป้ายทะเบียน..." />
+        <input id="f-start" type="datetime-local" />
+        <input id="f-end"   type="datetime-local" />
+        <button class="btn btn-primary" onclick="loadHistory()">
+          <svg width="14" height="14"><use href="#ic-search"/></svg>
+          ค้นหา
+        </button>
+        <button class="btn btn-secondary" onclick="clearFilter()">ล้าง</button>
+        <button class="btn btn-secondary" data-role="admin" onclick="exportTable('tbl-history','ประวัติเข้า-ออก',{skipLastCol:true})">
+          📊 Export Excel
+        </button>
+        <button class="btn btn-secondary" data-role="admin" onclick="printTable('tbl-history','ประวัติเข้า-ออก',{skipLastCol:true})">
+          🖨️ พิมพ์
+        </button>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="tbl-history">
+          <thead><tr>
+            <th>เวลาเข้า</th><th>เวลาออก</th><th>ทะเบียน</th><th>ระดับสมาชิก</th>
+            <th>ประเภทรถ</th><th>ระยะเวลาจอด</th><th>สถานะ</th><th>รูปเข้า / รูปออก</th>
+          </tr></thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =============== ปิดกะ / ส่งยอด (staff) =============== -->
+    <section class="view" id="view-my-shift">
+      <div class="section-header">
+        <h2><svg><use href="#ic-bar-chart"/></svg> ปิดกะ / ส่งยอด</h2>
+      </div>
+      <div class="stat-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:20px">
+        <div class="stat-card stat-out">
+          <div class="stat-icon"><svg><use href="#ic-receipt"/></svg></div>
+          <div>
+            <div class="stat-label">รายการที่ยังไม่ส่งยอด (กะนี้)</div>
+            <div class="stat-big"><span id="ms-count">0</span> <small>รายการ</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-in">
+          <div class="stat-icon"><svg><use href="#ic-dollar"/></svg></div>
+          <div>
+            <div class="stat-label">ยอดรวมที่ยังไม่ส่ง</div>
+            <div class="stat-big"><span id="ms-total">0</span> <small>บาท</small></div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-bottom:24px">
+        <button class="btn btn-primary" style="font-size:16px;padding:12px 24px" onclick="submitMyShift()">
+          📤 ส่งยอดปิดกะ
+        </button>
+      </div>
+
+      <div class="section-header">
+        <h2><svg><use href="#ic-history"/></svg> ประวัติการส่งยอดของฉัน</h2>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="tbl-my-shift-history">
+          <thead><tr>
+            <th>กะ</th><th>วันเวลาเข้า-ออกกะ</th><th>จำนวนรายการ</th><th>ยอดสุทธิ (บาท)</th><th></th>
+          </tr></thead>
+          <tbody id="my-shift-history-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =============== Equipment / Repair log (manual ข้อ 8) =============== -->
+    <section class="view" id="view-equipment">
+      <div class="section-header">
+        <h2><svg><use href="#ic-settings"/></svg> แจ้งซ่อม / อุปกรณ์เสีย</h2>
+        <button class="btn btn-primary" onclick="openEquipmentModal()">
+          <svg width="14" height="14"><use href="#ic-plus"/></svg> แจ้งอุปกรณ์เสีย
+        </button>
+      </div>
+      <div class="filter-row">
+        <select id="eq-filter-status" onchange="loadEquipment()">
+          <option value="">ทุกสถานะ</option>
+          <option value="open" selected>🔴 ค้างอยู่</option>
+          <option value="fixed">✅ ซ่อมแล้ว</option>
+        </select>
+        <button class="btn btn-secondary" data-role="admin" onclick="exportTable('tbl-equipment','รายการแจ้งซ่อม',{skipLastCol:true})">
+          📊 Export Excel
+        </button>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="tbl-equipment">
+          <thead><tr>
+            <th>วันที่แจ้ง</th><th>อุปกรณ์</th><th>อาการ</th><th>ความรุนแรง</th>
+            <th>ผู้แจ้ง</th><th>สถานะ</th><th>จัดการ</th>
+          </tr></thead>
+          <tbody id="equipment-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =============== Members (สมาชิก/ผู้พักอาศัย) =============== -->
+    <section class="view" id="view-members">
+      <div class="section-header">
+        <h2>
+          <svg><use href="#ic-users"/></svg>
+          สมาชิก / ผู้พักอาศัย
+        </h2>
+        <button class="btn btn-primary" onclick="openMemberModal()">
+          <svg width="14" height="14"><use href="#ic-plus"/></svg>
+          เพิ่มสมาชิก
+        </button>
+      </div>
+      <div class="filter-row">
+        <input id="member-search" type="text" placeholder="ค้นหา ชื่อ/รหัส/ห้อง/เบอร์/บัตร ปชช/ทะเบียนรถ..." oninput="loadMembers()" />
+        <select id="member-filter-type" onchange="loadMembers()">
+          <option value="">ทุกระดับ</option>
+          <option value="vip">VIP</option>
+          <option value="member">Member</option>
+          <option value="visitor">Visitor</option>
+        </select>
+        <select id="member-filter-status" onchange="loadMembers()">
+          <option value="">ทุกสถานะ</option>
+          <option value="allow">Allow</option>
+          <option value="block">Block</option>
+        </select>
+        <select id="member-filter-plate" onchange="renderMembers()">
+          <option value="">ทะเบียน: ทั้งหมด</option>
+          <option value="has">มีทะเบียน</option>
+          <option value="none">ไม่มีทะเบียน</option>
+        </select>
+        <select id="member-filter-vehicle" onchange="renderMembers()">
+          <option value="">ทุกประเภทรถ</option>
+          <option value="car">🚗 รถยนต์</option>
+          <option value="motorcycle">🏍️ มอเตอร์ไซค์</option>
+        </select>
+        <select id="member-filter-expiry" onchange="renderMembers()">
+          <option value="">อายุ: ทั้งหมด</option>
+          <option value="valid">ยังไม่หมดอายุ</option>
+          <option value="expired">หมดอายุแล้ว</option>
+        </select>
+        <button class="btn btn-secondary" onclick="exportTable('tbl-members','รายชื่อสมาชิก',{skipLastCol:true})">
+          📊 Export Excel
+        </button>
+        <button class="btn btn-secondary" onclick="document.getElementById('member-import-file').click()">
+          ⬆️ Import Excel
+        </button>
+        <input id="member-import-file" type="file" accept=".xlsx,.xlsm" style="display:none"
+               onchange="importMembersExcel(this)" />
+        <button class="btn btn-secondary" onclick="printTable('tbl-members','รายชื่อสมาชิก',{skipLastCol:true})">
+          🖨️ พิมพ์
+        </button>
+      </div>
+      <table class="data-table" id="tbl-members">
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="code" onclick="sortMembers('code')">รหัส <span class="sort-ind"></span></th>
+            <th class="sortable" data-sort="full_name" onclick="sortMembers('full_name')">ชื่อ-สกุล <span class="sort-ind"></span></th>
+            <th class="sortable" data-sort="room" onclick="sortMembers('room')">ห้อง <span class="sort-ind"></span></th>
+            <th class="sortable" data-sort="id_card" onclick="sortMembers('id_card')">เลขบัตร ปชช. <span class="sort-ind"></span></th>
+            <th class="sortable" data-sort="phone" onclick="sortMembers('phone')">เบอร์ <span class="sort-ind"></span></th>
+            <th class="sortable" data-sort="member_type" onclick="sortMembers('member_type')">ระดับ <span class="sort-ind"></span></th>
+            <th class="sortable" data-sort="plate" onclick="sortMembers('plate')">ทะเบียน <span class="sort-ind"></span></th>
+            <th class="sortable" data-sort="list_type" onclick="sortMembers('list_type')">สถานะ <span class="sort-ind"></span></th>
+            <th class="sortable" data-sort="valid_to" onclick="sortMembers('valid_to')">หมดอายุ <span class="sort-ind"></span></th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="members-body"></tbody>
+      </table>
+      <div class="muted" style="margin-top:10px">
+        <span id="members-count">0</span> ราย
+        &nbsp;·&nbsp; 🚗 <span id="members-count-car">0</span> คัน
+        &nbsp;·&nbsp; 🏍️ <span id="members-count-mc">0</span> คัน
+      </div>
+    </section>
+
+    <!-- =============== Plate lists =============== -->
+    <section class="view" id="view-plates">
+      <div class="section-header">
+        <h2>
+          <svg><use href="#ic-shield"/></svg>
+          รายชื่อป้าย (Whitelist / Blacklist)
+        </h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="online-pill" id="plates-count-pill">0 รายการ</span>
+          <span class="online-pill" id="plates-count-car" title="รถยนต์">🚗 0</span>
+          <span class="online-pill" id="plates-count-mc" title="มอเตอร์ไซค์">🏍️ 0</span>
+        </div>
+        <button class="btn btn-primary" onclick="openPlateModal()">
+          <svg width="14" height="14"><use href="#ic-plus"/></svg>
+          เพิ่มป้ายทะเบียน
+        </button>
+      </div>
+      <div class="filter-row">
+        <input id="plate-search" type="text" placeholder="ค้นหาป้าย..." oninput="loadPlates()" />
+        <select id="plate-filter" onchange="loadPlates()">
+          <option value="">ทุกประเภท</option>
+          <option value="allow">Allow</option>
+          <option value="block">Block</option>
+        </select>
+        <select id="plate-filter-vehicle" onchange="loadPlates()">
+          <option value="">ทุกประเภทรถ</option>
+          <option value="car">🚗 รถยนต์</option>
+          <option value="motorcycle">🏍️ มอเตอร์ไซค์</option>
+        </select>
+        <button class="btn btn-secondary" onclick="exportTable('tbl-plates','รายชื่อป้ายทะเบียน',{skipLastCol:true})">
+          📊 Export Excel
+        </button>
+        <button class="btn btn-secondary" onclick="printTable('tbl-plates','รายชื่อป้ายทะเบียน',{skipLastCol:true})">
+          🖨️ พิมพ์
+        </button>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="tbl-plates">
+          <thead><tr>
+            <th>ป้าย</th><th>ประเภทรถ</th><th>ประเภท</th><th>สมาชิก</th><th>เจ้าของ</th><th>เบอร์</th>
+            <th>หมายเหตุ</th><th>วันหมดอายุ</th><th>เพิ่มเมื่อ</th><th></th>
+          </tr></thead>
+          <tbody id="plate-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =============== CASHIER =============== -->
+    <section class="view" id="view-cashier">
+      <div class="section-header">
+        <h2><svg><use href="#ic-dollar"/></svg> เก็บเงินค่าจอด</h2>
+      </div>
+      <div class="cashier-layout">
+        <!-- ค้นหา -->
+        <div class="cashier-search-panel settings-card">
+          <div class="form-grid">
+            <label>ป้ายทะเบียน</label>
+            <div style="display:flex;gap:8px;">
+              <input id="cs-plate" type="text" placeholder="เช่น กข1234" style="flex:1"
+                     onkeydown="if(event.key==='Enter')cashierQuote()" />
+              <button class="btn btn-primary" onclick="cashierQuote()">คำนวณ</button>
+            </div>
+          </div>
+          <div style="margin-top:10px;">
+            <span class="muted">หรือเลือกจากรถในลาน:</span>
+            <select id="cs-select" onchange="if(this.value){document.getElementById('cs-plate').value=this.value;cashierQuote()}" style="margin-top:4px;width:100%">
+              <option value="">— เลือกรถที่จอดอยู่ —</option>
+            </select>
+          </div>
+        </div>
+        <!-- ผลการคำนวณ -->
+        <div id="cashier-result" class="cashier-result-panel" style="display:none"></div>
+      </div>
+
+      <!-- สรุปปิดกะ — เอาเฉพาะยอดรวม (ไม่แจกแจงรายการ) -->
+      <div class="section-header" style="margin-top:24px">
+        <h2><svg><use href="#ic-receipt"/></svg> สรุปยอดกะนี้</h2>
+      </div>
+      <div class="settings-card" style="display:flex;align-items:center;gap:28px;flex-wrap:wrap">
+        <div>
+          <div class="stat-label">รายการที่เก็บเงิน (ยังไม่ส่งยอด)</div>
+          <div class="stat-big"><span id="myshift-count">0</span> <small>รายการ</small></div>
+        </div>
+        <div>
+          <div class="stat-label">ยอดรวมทั้งหมด</div>
+          <div class="stat-big" style="color:var(--gold)"><span id="myshift-total">0</span> <small>บาท</small></div>
+        </div>
+        <span style="flex:1"></span>
+        <button class="btn btn-primary" style="font-size:16px;padding:12px 24px" onclick="submitShift()">
+          📤 ส่งยอดปิดกะ
+        </button>
+      </div>
+    </section>
+
+    <!-- =============== ใบเสร็จย้อนหลัง (พิมพ์ซ้ำ) =============== -->
+    <section class="view" id="view-receipts">
+      <div class="section-header">
+        <h2><svg><use href="#ic-receipt"/></svg> ใบเสร็จย้อนหลัง</h2>
+        <span class="muted">ค้น + พิมพ์ใบเสร็จซ้ำ (ข้อมูลเดิม กรณีกระดาษติด/ลูกค้าขอ)</span>
+      </div>
+      <div class="filter-row">
+        <input id="rc-lookup-plate" type="text" placeholder="ค้นด้วยทะเบียน..."
+               onkeydown="if(event.key==='Enter')lookupReceipts()" />
+        <input id="rc-lookup-slip" type="text" placeholder="หรือเลขที่ใบเสร็จ..."
+               onkeydown="if(event.key==='Enter')lookupReceipts()" />
+        <button class="btn btn-primary" onclick="lookupReceipts()">
+          <svg width="14" height="14"><use href="#ic-search"/></svg> ค้นหา
+        </button>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="tbl-receipts">
+          <thead><tr>
+            <th>เลขที่ใบเสร็จ</th><th>วัน/เวลา</th><th>ทะเบียน</th>
+            <th>ระยะเวลา</th><th>ยอดสุทธิ (บาท)</th><th>พิมพ์ซ้ำ</th>
+          </tr></thead>
+          <tbody id="receipts-body">
+            <tr><td colspan="6" class="muted" style="text-align:center">ค้นด้วยทะเบียนหรือเลขที่ใบเสร็จ เพื่อพิมพ์ซ้ำ</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =============== PRICING RULES (admin) =============== -->
+    <section class="view" id="view-pricing">
+      <div class="section-header">
+        <h2><svg><use href="#ic-dollar"/></svg> กฎคิดเงิน</h2>
+      </div>
+
+      <!-- toolbar เหมือนรูป: + เพิ่ม / แก้ไข / ลบ / นำเข้า / ส่งออก -->
+      <div class="pricing-toolbar">
+        <button class="pr-tool-btn" id="pr-tb-edit" onclick="editSelectedPricing()" disabled>
+          ✎ แก้ไข
+        </button>
+        <button class="pr-tool-btn pr-tool-danger" id="pr-tb-reset" onclick="resetSelectedPricing()" disabled>
+          🗑️ คืนค่าเริ่มต้น
+        </button>
+        <div style="flex:1"></div>
+        <button class="pr-tool-btn" onclick="exportTable('tbl-pricing','รายการกฎคิดเงิน')">
+          📤 ส่งออก Excel
+        </button>
+        <button class="pr-tool-btn" onclick="printTable('tbl-pricing','รายการกฎคิดเงิน')">
+          🖨️ พิมพ์
+        </button>
+      </div>
+
+      <!-- ตารางรายการกฎ -->
+      <div class="table-card pricing-table-card">
+        <table class="data-table" id="tbl-pricing">
+          <thead><tr>
+            <th style="width:40px"></th>
+            <th>ชื่อกฎ</th>
+            <th style="width:120px">ประเภทรถ</th>
+            <th style="width:120px">ระดับสมาชิก</th>
+            <th style="width:130px">โหมดคิดเงิน</th>
+            <th>การชี้แจง</th>
+          </tr></thead>
+          <tbody id="pricing-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==== Modal: แก้ไขกฎคิดเงิน ==== -->
+    <div id="pricing-modal" class="modal">
+      <div class="modal-card pricing-modal-card" onclick="event.stopPropagation()">
+        <div class="modal-header pricing-modal-header">
+          <h3 id="pr-modal-title">แก้ไข กฎคิดเงิน</h3>
+          <button class="btn-close" onclick="closePricingModal()">✕</button>
+        </div>
+
+        <!-- Section 1: การตั้งค่าพื้นฐาน -->
+        <div class="pricing-modal-section">
+          <div class="pricing-modal-section-title">การตั้งค่าพื้นฐาน</div>
+          <div class="pricing-modal-grid">
+            <label>ชื่อกฎ <span class="required">*</span></label>
+            <input id="prm-name" type="text" maxlength="64" />
+
+            <label>ประเภทยานพาหนะ</label>
+            <input id="prm-vt-label" type="text" readonly />
+
+            <label>ระดับสมาชิก</label>
+            <input id="prm-ml-label" type="text" readonly />
+          </div>
+        </div>
+
+        <!-- Section 2: การตั้งค่าการเรียกเก็บเงิน -->
+        <div class="pricing-modal-section">
+          <div class="pricing-modal-section-title">การตั้งค่าการเรียกเก็บเงิน</div>
+
+          <div class="pricing-modal-grid" style="margin-bottom:14px">
+            <label>โหมดคิดเงิน</label>
+            <div class="pr-mode-tabs">
+              <button type="button" class="pr-mode-tab" data-mode="free" onclick="prSetMode('free')">
+                🆓 ฟรีตลอดชีพ
+              </button>
+              <button type="button" class="pr-mode-tab" data-mode="monthly" onclick="prSetMode('monthly')">
+                📅 รายเดือน
+              </button>
+              <button type="button" class="pr-mode-tab" data-mode="hourly" onclick="prSetMode('hourly')">
+                🕐 รายชั่วโมง + เหมาจ่าย
+              </button>
+            </div>
+          </div>
+
+          <!-- mode: free -->
+          <div class="pr-mode-body" id="pr-body-free">
+            <div class="pricing-mode-badge pricing-mode-free">ฟรีตลอด</div>
+            <p class="pricing-mode-desc">ไม่เก็บค่าจอด — เหมาะกับรถผู้บริหาร / พนักงาน</p>
+          </div>
+
+          <!-- mode: monthly -->
+          <div class="pr-mode-body" id="pr-body-monthly" style="display:none">
+            <div class="pricing-mode-badge pricing-mode-monthly">ชำระรายเดือน</div>
+            <p class="pricing-mode-desc">ตอนรถออก ไม่เก็บเงินที่ตู้ (เก็บรายเดือนแยก)</p>
+            <div class="pricing-modal-grid">
+              <label>ค่าจอดรายเดือน <span class="required">*</span></label>
+              <div class="pr-input-suffix">
+                <input id="prm-monthly" type="number" min="0" step="50" value="1000" />
+                <span>บาท / เดือน</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- mode: hourly -->
+          <div class="pr-mode-body" id="pr-body-hourly" style="display:none">
+            <div class="pricing-mode-badge pricing-mode-hourly">รายชั่วโมง + เหมาจ่ายต่อวัน</div>
+            <p class="pricing-mode-desc">คิดเป็น ชม. (ปัดขึ้น) — จ่ายไม่เกินยอดเหมาจ่ายต่อวัน</p>
+            <div class="pricing-modal-grid">
+              <label>ระยะเวลาฟรี</label>
+              <div class="pr-input-suffix">
+                <input id="prm-free" type="number" min="0" value="15" />
+                <span>นาที</span>
+              </div>
+
+              <label>ราคาต่อชั่วโมง <span class="required">*</span></label>
+              <div class="pr-input-suffix">
+                <input id="prm-rate" type="number" min="0" step="1" value="20" />
+                <span>บาท / ชม.</span>
+              </div>
+
+              <label>เหมาจ่ายต่อวัน</label>
+              <div class="pr-input-suffix">
+                <input id="prm-cap" type="number" min="0" step="10" value="200" />
+                <span>บาท / วัน (0 = ไม่จำกัด)</span>
+              </div>
+            </div>
+            <!-- ผลทดสอบคำนวณ -->
+            <div class="pr-test-row">
+              <label>ทดลองคำนวณ:</label>
+              <input id="prm-test-min" type="number" min="0" value="180" />
+              <span>นาที →</span>
+              <b id="prm-test-result" class="pr-test-result">คำนวณ...</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="pricing-modal-actions">
+          <button class="btn btn-success" onclick="savePricingModal()">✓ ยืนยัน</button>
+          <button class="btn btn-secondary" onclick="closePricingModal()">ยกเลิก</button>
+          <div style="flex:1"></div>
+          <button class="btn btn-secondary" onclick="testPricingCalc()">🧪 ทดสอบคำนวณ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =============== OVERDUE (admin) — สมาชิกค้างชำระรายเดือน =============== -->
+    <section class="view" id="view-overdue">
+      <div class="section-header">
+        <h2><svg><use href="#ic-dollar"/></svg> สมาชิกค้างชำระค่าจอด</h2>
+      </div>
+
+      <!-- การ์ดสรุป -->
+      <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:18px">
+        <div class="stat-card stat-out">
+          <div class="stat-icon"><svg><use href="#ic-users"/></svg></div>
+          <div>
+            <div class="stat-label">สมาชิกรายเดือนทั้งหมด</div>
+            <div class="stat-big"><span id="od-total-members">0</span> <small>คน</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-black">
+          <div class="stat-icon"><svg><use href="#ic-ban"/></svg></div>
+          <div>
+            <div class="stat-label">ค้างชำระ</div>
+            <div class="stat-big"><span id="od-overdue-count">0</span> <small>คน</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-in">
+          <div class="stat-icon"><svg><use href="#ic-dollar"/></svg></div>
+          <div>
+            <div class="stat-label">ยอดค้างรวม</div>
+            <div class="stat-big"><span id="od-total-owed">0</span> <small>บาท</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-member">
+          <div class="stat-icon"><svg><use href="#ic-receipt"/></svg></div>
+          <div>
+            <div class="stat-label">ค่าจอด/เดือน</div>
+            <div class="stat-big"><span id="od-monthly-fee">0</span> <small>บาท</small></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- toolbar -->
+      <div class="filter-row">
+        <label class="muted" style="align-self:center">แสดง</label>
+        <select id="od-filter" onchange="loadOverdue()">
+          <option value="overdue" selected>เฉพาะค้างชำระ</option>
+          <option value="all">สมาชิกรายเดือนทั้งหมด</option>
+        </select>
+        <button class="btn btn-primary" onclick="loadOverdue()">
+          🔄 รีเฟรช
+        </button>
+        <button class="btn btn-secondary" onclick="exportTable('tbl-overdue','รายงานค้างชำระ',{skipLastCol:true})">
+          📊 Export Excel
+        </button>
+        <button class="btn btn-secondary" onclick="printTable('tbl-overdue','รายงานค้างชำระ',{skipLastCol:true})">
+          🖨️ พิมพ์
+        </button>
+      </div>
+
+      <div class="table-card">
+        <table class="data-table" id="tbl-overdue">
+          <thead><tr>
+            <th>รหัส</th>
+            <th>ชื่อ-สกุล</th>
+            <th>ห้อง</th>
+            <th>เบอร์</th>
+            <th>งวดล่าสุดที่ชำระ</th>
+            <th>เดือนค้าง</th>
+            <th>ยอดค้าง (บาท)</th>
+            <th>สถานะ</th>
+            <th style="width:170px">จัดการ</th>
+          </tr></thead>
+          <tbody id="overdue-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==== Modal: บันทึกการชำระเงิน ==== -->
+    <div id="payment-modal" class="modal">
+      <div class="modal-card pricing-modal-card" onclick="event.stopPropagation()">
+        <div class="modal-header pricing-modal-header">
+          <h3>💰 บันทึกการชำระเงินรายเดือน</h3>
+          <button class="btn-close" onclick="closePaymentModal()">✕</button>
+        </div>
+
+        <!-- ข้อมูลสมาชิก -->
+        <div class="pricing-modal-section">
+          <div class="pricing-modal-section-title">ข้อมูลสมาชิก</div>
+          <div class="pricing-modal-grid">
+            <label>รหัส</label>
+            <input id="pm-code" type="text" readonly />
+
+            <label>ชื่อ-สกุล</label>
+            <input id="pm-name" type="text" readonly />
+
+            <label>ห้อง / เบอร์</label>
+            <input id="pm-room" type="text" readonly />
+
+            <label>งวดล่าสุดที่ชำระ</label>
+            <input id="pm-last-paid" type="text" readonly />
+
+            <label>ยอดค้างปัจจุบัน</label>
+            <input id="pm-owed" type="text" readonly style="color:#ef4444;font-weight:700" />
+          </div>
+        </div>
+
+        <!-- เลือกงวดที่ชำระ -->
+        <div class="pricing-modal-section">
+          <div class="pricing-modal-section-title">เลือกงวดที่ชำระ <span class="muted" style="font-weight:normal">(เลือกได้หลายงวด)</span></div>
+          <div id="pm-periods" class="payment-periods-grid"></div>
+
+          <div class="pricing-modal-grid" style="margin-top:14px">
+            <label>ค่าจอด/เดือน <span class="required">*</span></label>
+            <div class="pr-input-suffix">
+              <input id="pm-amount" type="number" min="0" step="50" />
+              <span>บาท / งวด</span>
+            </div>
+
+            <label>ยอดรวมที่จะรับ</label>
+            <b id="pm-total" style="color:var(--success-2);font-size:18px">0 บาท</b>
+
+            <label>เลขใบเสร็จ (ถ้ามี)</label>
+            <input id="pm-slip" type="text" placeholder="เช่น 26-0125" />
+
+            <label>หมายเหตุ</label>
+            <textarea id="pm-note" rows="2" placeholder="หมายเหตุ (ถ้ามี)"></textarea>
+          </div>
+        </div>
+
+        <div class="pricing-modal-actions">
+          <button class="btn btn-success" onclick="savePaymentModal()">✓ ยืนยันรับเงิน</button>
+          <button class="btn btn-secondary" onclick="closePaymentModal()">ยกเลิก</button>
+          <div style="flex:1"></div>
+          <button class="btn btn-secondary" onclick="openPaymentHistory()">📜 ประวัติการชำระ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==== Modal: ประวัติการชำระเงิน ==== -->
+    <div id="payment-history-modal" class="modal">
+      <div class="modal-card pricing-modal-card" onclick="event.stopPropagation()">
+        <div class="modal-header pricing-modal-header">
+          <h3>📜 ประวัติการชำระ — <span id="ph-name" style="color:var(--text)">—</span></h3>
+          <button class="btn-close" onclick="document.getElementById('payment-history-modal').classList.remove('open')">✕</button>
+        </div>
+        <div class="pricing-modal-section" style="max-height:60vh;overflow-y:auto">
+          <table class="data-table" id="tbl-payment-history">
+            <thead><tr>
+              <th>งวด</th><th>ยอด</th><th>วันที่รับ</th><th>โดย</th><th>เลขใบเสร็จ</th><th>หมายเหตุ</th><th></th>
+            </tr></thead>
+            <tbody id="payment-history-body"></tbody>
+          </table>
+        </div>
+        <div class="pricing-modal-actions">
+          <button class="btn btn-secondary" onclick="exportTable('tbl-payment-history','ประวัติการชำระ',{skipLastCol:true})">
+            📊 Export Excel
+          </button>
+          <button class="btn btn-secondary" onclick="printTable('tbl-payment-history','ประวัติการชำระ',{skipLastCol:true})">
+            🖨️ พิมพ์
+          </button>
+          <div style="flex:1"></div>
+          <button class="btn btn-primary" onclick="document.getElementById('payment-history-modal').classList.remove('open')">ปิด</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =============== STAMPS (admin) — ตราประทับ =============== -->
+    <section class="view" id="view-stamps">
+      <div class="section-header">
+        <h2><svg><use href="#ic-receipt"/></svg> ข้อมูลตราประทับ</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="exportTable('tbl-stamps','รายการตราประทับ',{skipLastCol:true})">
+            📊 Export Excel
+          </button>
+          <button class="btn btn-secondary" onclick="printTable('tbl-stamps','รายการตราประทับ',{skipLastCol:true})">
+            🖨️ พิมพ์
+          </button>
+          <button class="btn btn-primary" onclick="openStampModal()">
+            <svg width="14" height="14"><use href="#ic-plus"/></svg> เพิ่มตราประทับ
+          </button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="data-table" id="tbl-stamps">
+          <thead><tr>
+            <th style="width:90px">รหัส</th>
+            <th>ชื่อย่อ</th>
+            <th>ชื่อตราประทับ</th>
+            <th style="width:130px">จอดฟรี (ชม.)</th>
+            <th style="width:100px">สถานะ</th>
+            <th style="width:160px">อัปเดตล่าสุด</th>
+            <th style="width:140px">จัดการ</th>
+          </tr></thead>
+          <tbody id="stamps-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==== Modal: เพิ่ม/แก้ไข ตราประทับ ==== -->
+    <div id="stamp-modal" class="modal">
+      <div class="modal-card pricing-modal-card" onclick="event.stopPropagation()">
+        <div class="modal-header pricing-modal-header">
+          <h3 id="stamp-modal-title">เพิ่มตราประทับ</h3>
+          <button class="btn-close" onclick="closeStampModal()">✕</button>
+        </div>
+
+        <div class="pricing-modal-section">
+          <div class="pricing-modal-section-title">ข้อมูลตราประทับ</div>
+          <div class="pricing-modal-grid">
+            <label>รหัสตราประทับ <span class="required">*</span></label>
+            <input id="st-code" type="text" maxlength="16" placeholder="เช่น 01, 02" />
+
+            <label>ชื่อย่อ <span class="required">*</span></label>
+            <input id="st-short" type="text" maxlength="64" placeholder="เช่น สาธุประดิษฐ์ฯ" />
+
+            <label>ชื่อเต็ม <span class="required">*</span></label>
+            <input id="st-full" type="text" maxlength="256" placeholder="เช่น สาธุประดิษฐ์เรสซิเด้นท์" />
+
+            <label>จอดฟรี (ชม.)</label>
+            <div class="pr-input-suffix">
+              <input id="st-hours" type="number" min="0" step="0.5" value="1" />
+              <span>ชั่วโมง</span>
+            </div>
+
+            <label>สถานะ</label>
+            <div class="stamp-status-toggle">
+              <button type="button" class="stamp-btn active" id="st-active-yes" onclick="setStampActive(true)">✓ ใช้งาน</button>
+              <button type="button" class="stamp-btn" id="st-active-no" onclick="setStampActive(false)">✗ ปิดใช้</button>
+            </div>
+
+            <label>หมายเหตุ</label>
+            <textarea id="st-note" rows="2" placeholder="หมายเหตุ (ถ้ามี)"></textarea>
+
+            <label>โลโก้/รูปตราร้าน</label>
+            <div>
+              <img id="st-logo-preview" src="" style="display:none; max-height:64px; border-radius:6px; margin-bottom:6px;" />
+              <input id="st-logo-file" type="file" accept="image/*" />
+              <div class="muted" style="font-size:12px;">แสดงด้านบนหน้าปริ้นรายงานตราประทับ (JPG/PNG ≤ 5MB)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pricing-modal-actions">
+          <button class="btn btn-success" onclick="saveStampModal()">💾 บันทึก</button>
+          <button class="btn btn-secondary" onclick="closeStampModal()">ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =============== SITE / PARKING LOT (admin) =============== -->
+    <section class="view" id="view-site">
+      <div class="section-header">
+        <h2><svg><use href="#ic-parking"/></svg> ตั้งค่าลานจอด</h2>
+        <button class="btn btn-success" onclick="saveSiteConfig()">💾 บันทึกการตั้งค่า</button>
+      </div>
+
+      <!-- การ์ดสรุปพื้นที่ -->
+      <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:18px">
+        <div class="stat-card stat-in">
+          <div class="stat-icon"><svg><use href="#ic-car"/></svg></div>
+          <div>
+            <div class="stat-label">ช่องจอดรถยนต์</div>
+            <div class="stat-big"><span id="sc-used-car">0</span>/<span id="sc-cap-car-stat">0</span></div>
+          </div>
+        </div>
+        <div class="stat-card stat-out">
+          <div class="stat-icon"><svg><use href="#ic-car"/></svg></div>
+          <div>
+            <div class="stat-label">ช่องจอดมอเตอร์ไซค์</div>
+            <div class="stat-big"><span id="sc-used-mc">0</span>/<span id="sc-cap-mc-stat">0</span></div>
+          </div>
+        </div>
+        <div class="stat-card stat-member">
+          <div class="stat-icon"><svg><use href="#ic-parking"/></svg></div>
+          <div>
+            <div class="stat-label">ช่องว่างทั้งหมด</div>
+            <div class="stat-big"><span id="sc-available">0</span> <small>ช่อง</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3 class="settings-section-title">ข้อมูลสถานที่</h3>
+        <div class="form-grid stamp-form-grid">
+          <label>ชื่อสถานที่ / ลานจอด <span class="required">*</span></label>
+          <input id="sc-name" type="text" maxlength="128" placeholder="เช่น สาธุประดิษฐ์เรสซิเด้นท์" />
+
+          <label>ที่อยู่</label>
+          <textarea id="sc-address" rows="2" maxlength="512" placeholder="ที่อยู่สำหรับใบเสร็จ (ถ้ามี)"></textarea>
+
+          <label>เบอร์โทรศัพท์</label>
+          <input id="sc-phone" type="text" maxlength="64" placeholder="เช่น 02-123-4567" />
+
+          <label>เลขประจำตัวผู้เสียภาษี</label>
+          <input id="sc-tax" type="text" maxlength="32" placeholder="เช่น 0123456789012" />
+
+          <label>Sync ชื่อในใบเสร็จ</label>
+          <div class="stamp-status-toggle">
+            <button type="button" class="stamp-btn active" id="sc-sync-yes" onclick="setSiteSync(true)">✓ ใช้ชื่อนี้ในสลิป</button>
+            <button type="button" class="stamp-btn" id="sc-sync-no" onclick="setSiteSync(false)">✗ ตั้งแยก</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3 class="settings-section-title">ความจุลานจอด</h3>
+        <p class="muted" style="margin-bottom:14px">กำหนดจำนวนช่องจอดสูงสุด — ระบบจะคำนวณ "ว่าง/เต็ม" ใน Dashboard อัตโนมัติ</p>
+        <div class="form-grid stamp-form-grid">
+          <label>🚗 รถยนต์ <span class="required">*</span></label>
+          <div class="pr-input-suffix">
+            <input id="sc-cap-car" type="number" min="0" max="100000" value="100" />
+            <span>คัน</span>
+          </div>
+
+          <label>🏍️ มอเตอร์ไซค์ <span class="required">*</span></label>
+          <div class="pr-input-suffix">
+            <input id="sc-cap-mc" type="number" min="0" max="100000" value="50" />
+            <span>คัน</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h3 class="settings-section-title">เวลาเปิด-ปิดลานจอด (รายวัน)</h3>
+        <p class="muted" style="margin-bottom:14px">
+          ถ้าเปิดใช้งาน ระบบจะ<b>ไม่เปิดไม้กั้นอัตโนมัติ</b>นอกเวลาทำการ (พนักงานยังกดเปิดเองได้) ·
+          ถ้าเวลาปิดน้อยกว่าเวลาเปิด = เปิดข้ามคืน
+        </p>
+        <div class="form-grid stamp-form-grid">
+          <label>เปิดใช้งานจำกัดเวลา</label>
+          <div class="stamp-status-toggle">
+            <button type="button" class="stamp-btn" id="sc-hours-on" onclick="setLotHours(true)">✓ เปิดใช้</button>
+            <button type="button" class="stamp-btn active" id="sc-hours-off" onclick="setLotHours(false)">✗ ปิด (24 ชม.)</button>
+          </div>
+          <label>🕗 เวลาเปิด</label>
+          <input id="sc-open-time" type="time" value="06:00" />
+          <label>🕔 เวลาปิด</label>
+          <input id="sc-close-time" type="time" value="22:00" />
+        </div>
+      </div>
+    </section>
+
+    <!-- =============== DISCOUNT RULES (admin) =============== -->
+    <section class="view" id="view-discount">
+      <div class="section-header">
+        <h2><svg><use href="#ic-dollar"/></svg> ส่วนลดตราประทับ (%)</h2>
+        <button class="btn btn-primary" onclick="saveDiscount()">💾 บันทึก</button>
+      </div>
+      <p class="muted" style="margin-bottom:18px">
+        ตั้ง % ส่วนลดที่จะลดให้เมื่อพนักงานติ๊ก <b>"มีตราประทับ"</b> ในป๊อปอัปขาออก —
+        แยกตาม <b>ประเภทรถ × ระดับสมาชิก</b> (0–100%) — ลด 100% = ฟรี
+      </p>
+      <div id="discount-editor"></div>
+    </section>
+
+    <!-- =============== RECEIPT SETTINGS (admin) =============== -->
+    <section class="view" id="view-receipt">
+      <div class="section-header">
+        <h2><svg><use href="#ic-receipt"/></svg> ตั้งค่าสลิป (Thermal Printer)</h2>
+        <span class="muted">รองรับเครื่องพิมพ์ Deli S301 และ thermal 80mm ทั่วไป</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start">
+        <div>
+          <div class="settings-card">
+            <label style="display:block;margin-bottom:6px">หัวสลิป (ชื่อร้าน/ลานจอด)</label>
+            <input id="rc-shop" type="text" placeholder="ลานจอดรถ" style="width:100%" />
+
+            <label style="display:block;margin:16px 0 6px">เงื่อนไขการจอด
+              <span class="muted">(สูงสุด 10 บรรทัด, บรรทัดละ ≤60 ตัวอักษร)</span>
+            </label>
+            <textarea id="rc-conditions" rows="10" style="width:100%"
+              placeholder="กรุณาจอดในช่องที่กำหนด&#10;ห้ามจอดขวางทางเข้า-ออก"></textarea>
+            <div class="muted" style="text-align:right;margin-top:4px"><span id="rc-line-count">0/10</span> บรรทัด</div>
+
+            <div style="display:flex;gap:10px;margin-top:14px">
+              <button class="btn btn-primary" onclick="saveReceipt()">💾 บันทึก</button>
+              <button class="btn btn-secondary" onclick="testPrintSlip()">🖨️ ทดสอบปริ้น</button>
+            </div>
+          </div>
+
+          <div class="settings-card push-info" style="margin-top:18px">
+            <b>การตั้งค่าเครื่องพิมพ์</b>
+            <ol style="margin:10px 0 0 18px;line-height:2">
+              <li>เสียบเครื่อง Deli S301 ผ่าน USB</li>
+              <li>ติดตั้งไดรเวอร์ (กระดาษ 80mm)</li>
+              <li>ตั้งให้เป็น <b>Default Printer</b> ใน Windows</li>
+              <li>เปิด Chrome ด้วย flag <code>--kiosk-printing</code> เพื่อข้าม print dialog</li>
+              <li>คำสั่ง: <code>chrome.exe --kiosk-printing http://localhost:8000</code></li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- พรีวิวสลิป -->
+        <div>
+          <div class="muted" style="text-align:center;margin-bottom:8px">ตัวอย่างสลิป</div>
+          <div class="slip-preview" id="slip-preview">
+            <div class="slip-preview-shop" id="prev-shop">ลานจอดรถ</div>
+            <div class="slip-preview-div"></div>
+            <div>ทะเบียนรถ: <b>กข 1234</b></div>
+            <div>วันเวลาเข้าจอด: 25/05/2026 14:30:00</div>
+            <div class="slip-preview-div"></div>
+            <div style="font-weight:700">เงื่อนไขการจอด</div>
+            <div id="prev-conditions" class="slip-preview-cond"></div>
+            <div class="slip-preview-div"></div>
+            <div>ชื่อเจ้าหน้าที่งานกะ:</div>
+            <div style="height:2.4em"></div>
+            <div class="slip-preview-stamp">ประทับตรา</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============== REPORTS (admin) — ยอดจอด/ค่าจอดแยกตามกะ =============== -->
+    <section class="view" id="view-reports">
+      <div class="section-header">
+        <h2><svg><use href="#ic-camera"/></svg> Snap ล่าสุด — ประวัติเข้า-ออก</h2>
+      </div>
+      <div id="latest-snap-gallery" class="snap-gallery">
+        <div class="muted" style="grid-column:1/-1;text-align:center;padding:20px">⏳ กำลังโหลด...</div>
+      </div>
+
+      <div class="section-header">
+        <h2><svg><use href="#ic-bar-chart"/></svg> รายงานยอดจอด (แยกตามกะ)</h2>
+      </div>
+      <div class="filter-row">
+        <label class="muted" style="align-self:center">ช่วงวันที่</label>
+        <input id="rp-start" type="date" />
+        <input id="rp-end" type="date" />
+        <button class="btn btn-primary" onclick="loadReports()">
+          <svg width="14" height="14"><use href="#ic-search"/></svg> ดูรายงาน
+        </button>
+        <button class="btn btn-secondary" onclick="exportTable('tbl-reports','รายงานยอดจอดแยกตามกะ')">
+          📊 Export Excel
+        </button>
+        <button class="btn btn-secondary" onclick="printTable('tbl-reports','รายงานยอดจอดแยกตามกะ')">
+          🖨️ พิมพ์
+        </button>
+      </div>
+      <div class="stat-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:20px">
+        <div class="stat-card stat-out">
+          <div class="stat-icon"><svg><use href="#ic-car"/></svg></div>
+          <div>
+            <div class="stat-label">จำนวนรายการทั้งหมด</div>
+            <div class="stat-big"><span id="rp-grand-count">0</span> <small>รายการ</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-in">
+          <div class="stat-icon"><svg><use href="#ic-dollar"/></svg></div>
+          <div>
+            <div class="stat-label">ค่าจอดรวมทั้งหมด</div>
+            <div class="stat-big"><span id="rp-grand-fee">0</span> <small>บาท</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="tbl-reports">
+          <thead><tr>
+            <th>วันที่</th><th>กะ</th><th>จำนวนรายการ</th><th>ค่าจอดรวม (บาท)</th>
+          </tr></thead>
+          <tbody id="reports-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =============== TRANSACTIONS (admin) — รายงานสลิปขาออก/ธุรกรรม =============== -->
+    <section class="view" id="view-transactions">
+      <div class="section-header">
+        <h2><svg><use href="#ic-receipt"/></svg> รายงานสลิปขาออก / ธุรกรรม</h2>
+      </div>
+      <div class="filter-row">
+        <label class="muted" style="align-self:center">ช่วงวันที่</label>
+        <input id="tr-start" type="date" />
+        <input id="tr-end" type="date" />
+        <button class="btn btn-primary" onclick="loadTransactions()">
+          🔍 ค้นหา
+        </button>
+        <button class="btn btn-secondary" onclick="exportTable('tbl-transactions','รายงานสลิปขาออก',{skipLastCol:true})">
+          📊 Export Excel
+        </button>
+        <button class="btn btn-secondary" onclick="printTable('tbl-transactions','รายงานสลิปขาออก',{skipLastCol:true})">
+          🖨️ พิมพ์
+        </button>
+      </div>
+
+      <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:18px">
+        <div class="stat-card stat-out">
+          <div class="stat-icon"><svg><use href="#ic-receipt"/></svg></div>
+          <div>
+            <div class="stat-label">จำนวนสลิป</div>
+            <div class="stat-big"><span id="tr-count">0</span> <small>ใบ</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-member">
+          <div class="stat-icon"><svg><use href="#ic-dollar"/></svg></div>
+          <div>
+            <div class="stat-label">ยอดค่าจอด (ก่อนลด)</div>
+            <div class="stat-big"><span id="tr-total-fee">0</span> <small>บาท</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-black">
+          <div class="stat-icon"><svg><use href="#ic-dollar"/></svg></div>
+          <div>
+            <div class="stat-label">ส่วนลดรวม</div>
+            <div class="stat-big"><span id="tr-total-discount">0</span> <small>บาท</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-in">
+          <div class="stat-icon"><svg><use href="#ic-dollar"/></svg></div>
+          <div>
+            <div class="stat-label">ยอดสุทธิรวม</div>
+            <div class="stat-big"><span id="tr-total-net">0</span> <small>บาท</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="data-table" id="tbl-transactions">
+          <thead><tr>
+            <th>เลขสลิป</th>
+            <th>วัน/เวลา</th>
+            <th>ทะเบียน</th>
+            <th>ประเภทรถ</th>
+            <th>ระดับ</th>
+            <th>เวลาจอด</th>
+            <th>ค่าจอด</th>
+            <th>ตราประทับ</th>
+            <th>ส่วนลด</th>
+            <th>ยอดสุทธิ</th>
+            <th>รับเงิน</th>
+            <th>โดย</th>
+            <th>กะ</th>
+            <th>ใบเสร็จ</th>
+          </tr></thead>
+          <tbody id="transactions-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =============== SHIFT SUMMARY (admin) — สรุปยอดรายการที่ รปภ. ส่งมา =============== -->
+    <section class="view" id="view-shift-summary">
+      <div class="section-header">
+        <h2><svg><use href="#ic-receipt"/></svg> สรุปยอดรายการ (ยอดที่ส่งจากพนักงาน)</h2>
+      </div>
+      <div class="filter-row">
+        <label class="muted" style="align-self:center">ช่วงวันที่</label>
+        <input id="ss-start" type="date" />
+        <input id="ss-end" type="date" />
+        <button class="btn btn-primary" onclick="loadShiftSummary()">
+          <svg width="14" height="14"><use href="#ic-search"/></svg> ค้นหา
+        </button>
+        <button class="btn btn-secondary" onclick="exportTable('tbl-shift-summary','สรุปยอดรายการ',{skipLastCol:true})">
+          📊 Export Excel
+        </button>
+        <button class="btn btn-secondary" onclick="printTable('tbl-shift-summary','สรุปยอดรายการ',{skipLastCol:true})">
+          🖨️ พิมพ์
+        </button>
+      </div>
+      <div class="stat-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:18px">
+        <div class="stat-card stat-out">
+          <div class="stat-icon"><svg><use href="#ic-receipt"/></svg></div>
+          <div>
+            <div class="stat-label">จำนวนรายการรวม</div>
+            <div class="stat-big"><span id="ss-grand-count">0</span> <small>รายการ</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-in">
+          <div class="stat-icon"><svg><use href="#ic-dollar"/></svg></div>
+          <div>
+            <div class="stat-label">ยอดสุทธิรวม</div>
+            <div class="stat-big"><span id="ss-grand-net">0</span> <small>บาท</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="tbl-shift-summary">
+          <thead><tr>
+            <th>พนักงาน</th>
+            <th>กะ</th>
+            <th>วันเวลาเข้า-ออกกะ</th>
+            <th>จำนวนรถ</th>
+            <th>ยอดเงินรวม (บาท)</th>
+            <th>รายละเอียด</th>
+          </tr></thead>
+          <tbody id="shift-summary-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =============== MONTHLY REPORT (admin) — ยอดค่าจอดรายเดือน + กราฟ =============== -->
+    <section class="view" id="view-stamp-report">
+      <div class="section-header">
+        <h2><svg><use href="#ic-receipt"/></svg> <span id="sr-title">รายงานตราประทับ</span>
+          <span class="muted" style="font-size:13px">(ร้านพันธมิตรในลานจอด)</span></h2>
+      </div>
+      <div class="filter-row" style="flex-wrap:wrap; gap:8px;">
+        <input id="sr-date" type="date" style="display:none" onchange="loadStampReport()" />
+        <select id="sr-month" style="display:none" onchange="loadStampReport()"></select>
+        <select id="sr-year" style="display:none" onchange="loadStampReport()"></select>
+        <label class="muted" style="align-self:center">ตราประทับ</label>
+        <select id="sr-stamp" onchange="loadStampReport()"></select>
+        <button class="btn btn-primary" onclick="loadStampReport()">
+          <svg width="14" height="14"><use href="#ic-search"/></svg> ดูรายงาน
+        </button>
+        <button class="btn btn-secondary" onclick="printStampReport()">🖨️ ปริ้นรายงาน (แนบโลโก้ตรา)</button>
+        <span class="muted" style="margin-left:auto; align-self:center" id="sr-generated">—</span>
+      </div>
+
+      <div class="stat-grid" style="grid-template-columns:repeat(4,1fr); margin-bottom:16px">
+        <div class="stat-card stat-in">
+          <div class="stat-icon"><svg><use href="#ic-car"/></svg></div>
+          <div><div class="stat-label">จำนวนคันที่ใช้ตรา</div>
+            <div class="stat-big"><span id="sr-count">0</span> <small>คัน</small></div></div>
+        </div>
+        <div class="stat-card stat-member">
+          <div class="stat-icon"><svg><use href="#ic-receipt"/></svg></div>
+          <div><div class="stat-label">เวลาจอดรวม</div>
+            <div class="stat-big"><span id="sr-duration">0</span> <small>ชม.</small></div></div>
+        </div>
+        <div class="stat-card stat-out">
+          <div class="stat-icon"><svg><use href="#ic-dollar"/></svg></div>
+          <div><div class="stat-label">ส่วนลดรวม</div>
+            <div class="stat-big"><span id="sr-discount">0</span> <small>บาท</small></div></div>
+        </div>
+        <div class="stat-card stat-in">
+          <div class="stat-icon"><svg><use href="#ic-dollar"/></svg></div>
+          <div><div class="stat-label">ยอดรวมค่าจอด (สุทธิ)</div>
+            <div class="stat-big"><span id="sr-net">0</span> <small>บาท</small></div></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="tbl-stamp-report">
+          <thead><tr>
+            <th>#</th><th>ทะเบียน</th><th>ประเภท</th><th>เข้า</th><th>ออก</th>
+            <th>เวลาจอด</th><th>ตรา</th><th>ค่าจอด</th><th>ส่วนลด</th><th>สุทธิ</th>
+          </tr></thead>
+          <tbody id="sr-body"></tbody>
+          <tfoot id="sr-foot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section class="view" id="view-monthly">
+      <div class="section-header">
+        <h2><svg><use href="#ic-bar-chart"/></svg> รายงานยอดค่าจอดรายเดือน</h2>
+      </div>
+      <div class="filter-row">
+        <label class="muted" style="align-self:center">ปี</label>
+        <select id="mr-year"></select>
+        <button class="btn btn-primary" onclick="loadMonthlyReport()">
+          <svg width="14" height="14"><use href="#ic-search"/></svg> ดูรายงาน
+        </button>
+        <button class="btn btn-secondary" onclick="exportTable('tbl-monthly','รายงานยอดค่าจอดรายเดือน')">
+          📊 Export Excel
+        </button>
+        <button class="btn btn-secondary" onclick="printTable('tbl-monthly','รายงานยอดค่าจอดรายเดือน')">
+          🖨️ พิมพ์
+        </button>
+        <span class="muted" style="margin-left:auto;align-self:center" id="mr-generated">—</span>
+      </div>
+
+      <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+        <div class="stat-card stat-in">
+          <div class="stat-icon"><svg><use href="#ic-dollar"/></svg></div>
+          <div>
+            <div class="stat-label">ยอดเงินรวมทั้งปี</div>
+            <div class="stat-big"><span id="mr-total-fee">0</span> <small>บาท</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-out">
+          <div class="stat-icon"><svg><use href="#ic-receipt"/></svg></div>
+          <div>
+            <div class="stat-label">จำนวนใบสลิป</div>
+            <div class="stat-big"><span id="mr-total-count">0</span> <small>ใบ</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-member">
+          <div class="stat-icon"><svg><use href="#ic-car"/></svg></div>
+          <div>
+            <div class="stat-label">รถเข้ารวม</div>
+            <div class="stat-big"><span id="mr-total-in">0</span> <small>คัน</small></div>
+          </div>
+        </div>
+        <div class="stat-card stat-black">
+          <div class="stat-icon"><svg><use href="#ic-arrow-up-right"/></svg></div>
+          <div>
+            <div class="stat-label">รถออกรวม</div>
+            <div class="stat-big"><span id="mr-total-out">0</span> <small>คัน</small></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- กราฟรายเดือน -->
+      <div class="table-card" style="margin-bottom:20px">
+        <h3 style="margin-bottom:14px">📈 กราฟยอดค่าจอดรายเดือน</h3>
+        <div id="mr-chart-wrap" style="width:100%;overflow-x:auto">
+          <svg id="mr-chart" width="100%" height="320" style="min-width:780px;display:block"></svg>
+        </div>
+        <div class="muted" style="display:flex;gap:18px;justify-content:center;margin-top:8px;flex-wrap:wrap;font-size:13px">
+          <span><span style="display:inline-block;width:12px;height:12px;background:#2c8af0;border-radius:2px;vertical-align:middle"></span> ยอดเงิน (บาท)</span>
+          <span><span style="display:inline-block;width:12px;height:12px;background:#27ae60;border-radius:2px;vertical-align:middle"></span> รถเข้า (คัน)</span>
+          <span><span style="display:inline-block;width:12px;height:12px;background:#e67e22;border-radius:2px;vertical-align:middle"></span> รถออก (คัน)</span>
+        </div>
+      </div>
+
+      <!-- ตารางสรุปรายเดือน -->
+      <div class="table-card">
+        <table class="data-table" id="tbl-monthly">
+          <thead><tr>
+            <th>เดือน/ปี</th>
+            <th>รถเข้า (คัน)</th>
+            <th>รถออก (คัน)</th>
+            <th>จำนวนใบสลิป</th>
+            <th>ยอดเงินรวม (บาท)</th>
+            <th>วัน/เวลาที่ออกรายงาน</th>
+          </tr></thead>
+          <tbody id="monthly-body"></tbody>
+        </table>
+      </div>
+
+      <!-- สรุปรายปี -->
+      <div class="section-header" style="margin-top:26px">
+        <h2><svg><use href="#ic-bar-chart"/></svg> สรุปยอดรายปี</h2>
+      </div>
+      <div class="filter-row">
+        <label class="muted" style="align-self:center">ย้อนหลัง</label>
+        <select id="yr-years">
+          <option value="3">3 ปี</option>
+          <option value="5" selected>5 ปี</option>
+          <option value="10">10 ปี</option>
+        </select>
+        <button class="btn btn-primary" onclick="loadYearlyReport()">
+          <svg width="14" height="14"><use href="#ic-search"/></svg> ดูรายงาน
+        </button>
+        <button class="btn btn-secondary" onclick="exportTable('tbl-yearly','รายงานยอดค่าจอดรายปี')">
+          📊 Export Excel
+        </button>
+        <button class="btn btn-secondary" onclick="printTable('tbl-yearly','รายงานยอดค่าจอดรายปี')">
+          🖨️ พิมพ์
+        </button>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="tbl-yearly">
+          <thead><tr>
+            <th>ปี (พ.ศ.)</th>
+            <th>รถเข้า (คัน)</th>
+            <th>รถออก (คัน)</th>
+            <th>จำนวนใบสลิป</th>
+            <th>ยอดเงินรวม (บาท)</th>
+          </tr></thead>
+          <tbody id="yearly-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =============== USER MANAGEMENT (admin) =============== -->
+    <section class="view" id="view-users">
+      <div class="section-header">
+        <h2><svg><use href="#ic-users"/></svg> จัดการผู้ใช้งาน</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-secondary" onclick="exportTable('tbl-users','รายชื่อผู้ใช้งาน',{skipLastCol:true})">
+            📊 Export Excel
+          </button>
+          <button class="btn btn-secondary" onclick="printTable('tbl-users','รายชื่อผู้ใช้งาน',{skipLastCol:true})">
+            🖨️ พิมพ์
+          </button>
+          <button class="btn btn-primary" onclick="openUserModal()">
+            <svg width="14" height="14"><use href="#ic-plus"/></svg> เพิ่มผู้ใช้
+          </button>
+        </div>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="tbl-users">
+          <thead><tr>
+            <th>ชื่อผู้ใช้</th><th>ชื่อ-สกุล</th><th>บทบาท</th><th>กะ</th>
+            <th>สถานะ</th><th>เข้าใช้ล่าสุด</th><th></th>
+          </tr></thead>
+          <tbody id="users-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =============== ตั้งค่าระบบรีเซ็ต (admin) =============== -->
+    <section class="view" id="view-reset">
+      <div class="section-header">
+        <h2><svg><use href="#ic-settings"/></svg> ตั้งค่าระบบรีเซ็ต</h2>
+        <span class="muted">สำรองข้อมูล (.db) อัตโนมัติทุกครั้งก่อนรีเซ็ต — Backup ไม่สำเร็จจะไม่รีเซ็ต</span>
+      </div>
+
+      <div class="reset-warning">
+        ⚠️ <b>คำเตือน:</b> การรีเซ็ตลบข้อมูลถาวร (แต่มี Backup อัตโนมัติทุกครั้ง กู้คืนได้)
+        กรุณาอ่านขอบเขตแต่ละปุ่มให้ชัดก่อนกด
+      </div>
+
+      <div class="reset-grid">
+        <div class="reset-card">
+          <div class="reset-card-title">💰 รีเซ็ตระบบการเงิน</div>
+          <div class="reset-card-desc">
+            ล้าง <b>การปิดกะ/ส่งยอด</b> แล้วปลดล็อกสลิป → เริ่มนับยอด/ปิดกะรอบใหม่<br>
+            <span class="reset-keep">✓ เก็บไว้: สลิปทั้งหมด, ข้อมูลรถเข้า-ออก</span>
+          </div>
+          <button class="btn btn-warn" onclick="confirmReset('financial','รีเซ็ตระบบการเงิน')">รีเซ็ตการเงิน</button>
+        </div>
+
+        <div class="reset-card">
+          <div class="reset-card-title">🅿️ รีเซ็ตช่องจอด / รถค้าง</div>
+          <div class="reset-card-desc">
+            ล้าง <b>รถที่ยังค้างในลาน</b> (เข้าแต่ไม่ออก) + สแกนรวน → ที่จอดว่างหมด<br>
+            <span class="reset-keep">✓ เก็บไว้: ประวัติรถที่เข้า-ออกจบรอบแล้ว, สลิป</span>
+          </div>
+          <button class="btn btn-warn" onclick="confirmReset('occupancy','รีเซ็ตช่องจอด / รถค้าง')">รีเซ็ตช่องจอด</button>
+        </div>
+
+        <div class="reset-card reset-card-danger">
+          <div class="reset-card-title">🔄 รีเซ็ตจัดเต็ม (เริ่มใหม่/Reuse)</div>
+          <div class="reset-card-desc">
+            ล้าง <b>เข้า-ออก + สลิป + ปิดกะ + แจ้งซ่อม</b> ทั้งหมด → เริ่มระบบใหม่<br>
+            <span class="reset-keep">✓ เก็บไว้: กล้อง, ผู้ดูแลระบบ, สมาชิก+ทะเบียน, ตั้งค่าราคา/สลิป, ประวัติชำระ</span>
+          </div>
+          <button class="btn btn-danger" onclick="confirmReset('reuse','รีเซ็ตจัดเต็ม (เริ่มใหม่)')">รีเซ็ตจัดเต็ม</button>
+        </div>
+      </div>
+
+      <!-- Backup / กู้คืน -->
+      <div class="section-header" style="margin-top:28px">
+        <h2><svg><use href="#ic-receipt"/></svg> สำรอง / กู้คืนข้อมูล</h2>
+        <button class="btn btn-primary" onclick="manualBackup()">💾 สำรองข้อมูลตอนนี้</button>
+      </div>
+      <div class="table-card">
+        <table class="data-table" id="tbl-backups">
+          <thead><tr>
+            <th>ไฟล์ Backup</th><th>วันเวลา</th><th>ขนาด</th><th>จัดการ</th>
+          </tr></thead>
+          <tbody id="backups-body">
+            <tr><td colspan="4" class="muted" style="text-align:center">— ยังไม่มี backup —</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- modal: ดูภาพใหญ่ -->
+<div id="img-modal" class="modal" onclick="this.classList.remove('open')">
+  <img id="img-modal-img" src="" />
+</div>
+
+<!-- modal: รายละเอียดการส่งยอด (admin คลิกจากลิสต์ สรุปยอดรายการ) -->
+<div id="shift-detail-modal" class="modal" onclick="this.classList.remove('open')">
+  <div class="modal-card" onclick="event.stopPropagation()" style="max-width:920px;width:96%">
+    <div class="exit-modal-header">
+      <h3 style="margin:0" id="sd-title">รายละเอียดยอดที่ส่ง</h3>
+      <span style="flex:1"></span>
+      <button class="btn btn-secondary btn-sm" onclick="exportTable('tbl-shift-detail','รายละเอียดยอดที่ส่ง',{includeFoot:true})">📊 Excel</button>
+      <button class="btn btn-secondary btn-sm" onclick="printShiftSummary()">🖨️ พิมพ์ยอดรวม</button>
+      <button class="btn btn-secondary btn-sm" onclick="document.getElementById('shift-detail-modal').classList.remove('open')">✕ ปิด</button>
+    </div>
+    <div id="sd-meta" class="muted" style="font-size:13px;margin:6px 0 12px"></div>
+    <div class="table-card" style="max-height:60vh;overflow:auto">
+      <table class="data-table" id="tbl-shift-detail">
+        <thead><tr>
+          <th>หมายเลขทะเบียน</th>
+          <th>ระดับสมาชิก</th>
+          <th>ประเภทรถยนต์</th>
+          <th>เวลาเข้า</th>
+          <th>เวลาออก</th>
+          <th>ระยะเวลาจอด</th>
+          <th>คิดเป็นเงิน (บาท)</th>
+        </tr></thead>
+        <tbody id="shift-detail-body"></tbody>
+        <tfoot><tr>
+          <td colspan="6" style="text-align:right;font-weight:700">รวมทั้งหมด (<span id="sd-count">0</span> รายการ)</td>
+          <td style="font-weight:700"><span id="sd-total">0</span></td>
+        </tr></tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- modal: ขาออก + คำนวณค่าจอด + เงินทอน -->
+<div id="exit-modal" class="modal">
+  <div class="modal-card exit-modal-card" onclick="event.stopPropagation()">
+    <div class="exit-modal-header">
+      <span class="exit-badge">🚗 ขาออก</span>
+      <span id="em-plate-match" class="plate-match-badge"></span>
+      <span id="em-cam-info" class="cam-info-badge" title="กล้องที่จับได้ / ไม้กั้นที่จะเปิด">📷 —</span>
+      <button class="btn btn-secondary btn-sm" onclick="closeExitModal()">✕ ปิด</button>
+    </div>
+
+    <!-- 2 รูปเทียบกัน: ตอนเข้า | ตอนออก -->
+    <div class="exit-imgs">
+      <div class="exit-img-box">
+        <div class="exit-img-label">รูปทะเบียน — ตอนเข้า</div>
+        <img id="em-entry-snap" src="" onclick="if(this.src)showImg(this.src)" title="คลิกเพื่อดูภาพใหญ่" />
+      </div>
+      <div class="exit-img-box">
+        <div class="exit-img-label">รูปทะเบียน — ตอนออก</div>
+        <img id="em-exit-snap" src="" onclick="if(this.src)showImg(this.src)" title="คลิกเพื่อดูภาพใหญ่" />
+      </div>
+    </div>
+
+    <div class="plate-compare-hint">
+      ▲ เปรียบเทียบทะเบียน เข้า – ออก ต้องตรงกัน
+    </div>
+
+    <div class="exit-info-grid">
+      <span class="exit-info-label">ทะเบียน</span>
+      <b id="em-plate-text" style="font-size:18px;letter-spacing:2px">--</b>
+      <span class="exit-info-label">วัน/เวลาเข้า</span>
+      <span id="em-entry-time" style="font-family:monospace">--</span>
+      <span class="exit-info-label">วัน/เวลาออก</span>
+      <span id="em-exit-time" style="font-family:monospace">--</span>
+      <span class="exit-info-label">เวลาจอดรวม</span>
+      <span id="em-duration">--</span>
+      <span class="exit-info-label">ค่าที่จอด</span>
+      <span id="em-fee" style="font-size:18px;font-weight:700">0 บาท</span>
+
+      <span class="exit-info-label">ตราประทับ</span>
+      <select id="em-stamp-select" onchange="onStampChange()">
+        <option value="">— ไม่มีตราประทับ —</option>
+      </select>
+
+      <span class="exit-info-label">ส่วนลด (แก้ได้)</span>
+      <div class="em-received-wrap">
+        <input id="em-discount-input" type="number" min="0" step="0.01" value="0"
+               placeholder="0" oninput="onDiscountInput()" />
+        <small class="muted" id="em-discount-hint" style="font-size:11px;line-height:1.4">
+          กรอกได้อิสระ — หรือเลือกตราประทับด้านบนเพื่อใส่ส่วนลดอัตโนมัติ
+        </small>
+      </div>
+
+      <span class="exit-info-label">ยอดสุทธิ</span>
+      <b id="em-net" class="exit-fee-big">0 บาท</b>
+
+      <span class="exit-info-label">จำนวนเงินรับ</span>
+      <div class="em-received-wrap">
+        <input id="em-received" type="text" inputmode="decimal" autocomplete="off"
+               placeholder="กรอกจำนวนเงิน เช่น 60, 100.50"
+               oninput="updateExitChange()" />
+        <div class="em-quick-cash">
+          <button type="button" class="quick-cash-btn" onclick="setReceivedCash(20)">20</button>
+          <button type="button" class="quick-cash-btn" onclick="setReceivedCash(50)">50</button>
+          <button type="button" class="quick-cash-btn" onclick="setReceivedCash(100)">100</button>
+          <button type="button" class="quick-cash-btn" onclick="setReceivedCash(500)">500</button>
+          <button type="button" class="quick-cash-btn" onclick="setReceivedCash(1000)">1000</button>
+          <button type="button" class="quick-cash-btn clear" onclick="setReceivedCash('')">ล้าง</button>
+        </div>
+      </div>
+      <span class="exit-info-label">จำนวนเงินทอน</span>
+      <b id="em-change" class="exit-fee-big" style="color:var(--success-2)">0 บาท</b>
+    </div>
+
+    <div id="em-breakdown" class="exit-breakdown"></div>
+
+    <div class="exit-actions">
+      <button class="btn btn-primary" onclick="exitPrintReceipt()">🖨️ พิมพ์ใบเสร็จ + เปิดไม้กั้น</button>
+      <button class="btn btn-warn" onclick="exitNoPrintAndOpen()">⤼ ไม่พิมพ์ + เปิดไม้กั้น</button>
+    </div>
+  </div>
+</div>
+
+<!-- div สำหรับพิมพ์สลิป 80mm (ซ่อนบนจอ — แสดงเฉพาะตอน print) — บัตรจอด ตาม Requirement -->
+<div id="slip-print" style="display:none">
+  <div class="slip-shop" id="sp-shop"></div>
+  <div class="slip-rule"></div>
+  <div class="slip-line">ทะเบียนรถ: <b id="sp-plate"></b></div>
+  <div class="slip-line">วันเวลาเข้าจอด: <span id="sp-entry"></span></div>
+  <div class="slip-rule"></div>
+  <!-- เงื่อนไขการจอด + ช่องประทับตรา: แสดงเฉพาะบัตรจอดขาเข้า — ใบเสร็จขาออกจะถูกซ่อน -->
+  <div id="sp-cond-block">
+    <div class="slip-cond-title">เงื่อนไขการจอด</div>
+    <div id="sp-conditions" class="slip-conditions"></div>
+    <div class="slip-rule"></div>
+  </div>
+  <div class="slip-line">ชื่อเจ้าหน้าที่งานกะ: <span id="sp-staff"></span></div>
+  <div class="slip-gap" id="sp-gap"></div>
+  <!-- บล็อกค่าจอด/ส่วนลด/สุทธิ: แสดงเฉพาะตอนพิมพ์เป็นใบเสร็จ (มี fee) — entry ticket ปกติจะถูกซ่อน -->
+  <div class="slip-fee-block" id="sp-fee-row" style="display:none">
+    <div class="slip-fee-line">เลขที่ใบเสร็จ: <b id="sp-slip-no">—</b></div>
+    <div class="slip-fee-line">วันเวลาออก: <span id="sp-exit"></span></div>
+    <div class="slip-fee-line">รวมเวลาจอด: <span id="sp-duration"></span></div>
+    <div class="slip-rule"></div>
+    <div class="slip-fee-line">ค่าบริการจอดรถ: <b id="sp-fee">0</b> บาท</div>
+    <div class="slip-fee-line" id="sp-stamp-line" style="display:none">
+      ตราประทับ: <span id="sp-stamp-name">—</span>
+    </div>
+    <div class="slip-fee-line" id="sp-discount-line" style="display:none">
+      ส่วนลด: <b id="sp-discount">0</b> บาท
+    </div>
+    <div class="slip-rule"></div>
+    <div class="slip-fee-line" id="sp-net-line" style="display:none">
+      <b>ยอดสุทธิ: <span id="sp-net">0</span> บาท</b>
+    </div>
+    <div class="slip-fee-line" id="sp-received-line" style="display:none">
+      รับเงิน: <b id="sp-received">0</b> บาท
+    </div>
+    <div class="slip-fee-line" id="sp-change-line" style="display:none">
+      เงินทอน: <b id="sp-change">0</b> บาท
+    </div>
+  </div>
+  <div class="slip-stamp-box" id="sp-stamp-box">ประทับตรา</div>
+  <div class="slip-thanks">ขอบคุณที่ใช้บริการ</div>
+</div>
+
+<!-- modal: เพิ่ม/แก้ไขป้าย -->
+<div id="plate-modal" class="modal">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h3 id="plate-modal-title">เพิ่มป้ายทะเบียน</h3>
+    <div class="form-grid">
+      <label>ป้ายทะเบียน *</label>
+      <input id="m-plate" type="text" placeholder="เช่น กข1234" />
+      <label>ประเภท *</label>
+      <select id="m-type">
+        <option value="allow">Allow — ไม้กั้นยกอัตโนมัติ</option>
+        <option value="block">Block — บันทึกแต่ไม่ยกไม้กั้น</option>
+      </select>
+      <label>ประเภทสมาชิก</label>
+      <select id="m-member">
+        <option value="vip">VIP</option>
+        <option value="member" selected>Member</option>
+        <option value="visitor">Visitor</option>
+      </select>
+      <label>ชื่อเจ้าของ</label>
+      <input id="m-owner" type="text" />
+      <label>เบอร์โทร</label>
+      <input id="m-phone" type="text" />
+      <label>หมายเหตุ</label>
+      <textarea id="m-note" rows="2"></textarea>
+      <label>ใช้งานได้ตั้งแต่</label>
+      <input id="m-from" type="datetime-local" />
+      <label>ใช้งานได้ถึง</label>
+      <input id="m-to" type="datetime-local" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closePlateModal()">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="submitPlateModal()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- modal: ป้าย unknown (อ่านได้แต่ไม่อยู่ในลิสต์) -->
+<div id="unknown-modal" class="modal">
+  <div class="modal-card exit-modal-card" onclick="event.stopPropagation()">
+    <div class="exit-modal-header">
+      <span class="exit-badge" style="background:rgba(168,85,247,.18);color:#d8b4fe;border-color:rgba(168,85,247,.5)">❓ ทะเบียนไม่รู้จัก</span>
+      <span id="uk-cam-info" class="cam-info-badge" title="กล้องที่จับได้ / ไม้กั้นที่จะเปิด">📷 —</span>
+      <button class="btn btn-secondary btn-sm" onclick="closeUnknownModal()">✕ ปิด</button>
+    </div>
+
+    <div class="exit-imgs" style="grid-template-columns:1fr">
+      <div class="exit-img-box">
+        <div class="exit-img-label">ภาพป้ายทะเบียนที่จับได้</div>
+        <img id="uk-img" src="" onclick="if(this.src)showImg(this.src)" title="คลิกเพื่อดูภาพใหญ่" />
+      </div>
+    </div>
+
+    <div class="exit-info-grid">
+      <span class="exit-info-label">หมายเลขทะเบียน</span>
+      <b id="uk-plate" style="font-size:20px;letter-spacing:2px">--</b>
+      <span class="exit-info-label">วันที่ / เวลา</span>
+      <span id="uk-datetime" style="font-family:monospace">--</span>
+    </div>
+
+    <div class="exit-actions">
+      <button class="btn btn-primary" onclick="printUnknownAndOpen()">🖨️ ปริ้นใบสลิป + เปิดไม้กั้น</button>
+      <button class="btn btn-warn" onclick="skipPrintAndOpen()">⤼ ไม่พิมพ์ + เปิดไม้กั้น</button>
+      <button class="btn btn-secondary" onclick="closeUnknownModal()">ปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- modal: Keycard มอเตอร์ไซค์ (booth) — แตะบัตรแล้วแคชเชียร์กรอก -->
+<div id="mc-keycard-modal" class="modal">
+  <div class="modal-card" onclick="event.stopPropagation()" style="max-width:420px">
+    <div class="exit-modal-header">
+      <h3 style="margin:0">🏍️ Keycard มอเตอร์ไซค์</h3>
+      <button class="btn btn-secondary btn-sm" onclick="closeKeycardModal()">✕ ปิด</button>
+    </div>
+    <div id="kc-member-info" class="muted" style="font-size:13px; margin:6px 0 10px;"></div>
+    <div class="form-grid">
+      <label>เลขบัตร</label>
+      <input id="kc-card" type="text" readonly style="font-family:monospace; background:#1c2130;" />
+
+      <label>ทิศทาง *</label>
+      <div style="display:flex; gap:8px;">
+        <button type="button" id="kc-dir-in" class="btn btn-sm" onclick="setKcDir('in')"
+                style="flex:1">→ ขาเข้า</button>
+        <button type="button" id="kc-dir-out" class="btn btn-sm" onclick="setKcDir('out')"
+                style="flex:1">ขาออก →</button>
+      </div>
+
+      <label>ทะเบียน</label>
+      <input id="kc-plate" type="text" placeholder="(ถ้ามี)" />
+
+      <label>ผู้ติดต่อ / เรื่อง</label>
+      <input id="kc-contact" type="text" placeholder="เช่น ห้อง 2137 / ส่งของ" />
+    </div>
+    <div class="modal-actions" style="margin-top:16px; display:flex; gap:8px;">
+      <button class="btn btn-primary" style="flex:1" onclick="submitKeycard()">💾 บันทึก + เปิดไม้กั้น</button>
+      <button class="btn btn-secondary" onclick="closeKeycardModal()">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+
+<!-- modal: เพิ่ม/แก้ไขสมาชิก (ผู้พักอาศัย) -->
+<div id="member-modal" class="modal">
+  <div class="modal-card member-modal-card" onclick="event.stopPropagation()">
+    <div class="exit-modal-header">
+      <h3 id="member-modal-title" style="margin:0">เพิ่มสมาชิก</h3>
+      <button class="btn btn-secondary btn-sm" onclick="closeMemberModal()">✕ ปิด</button>
+    </div>
+
+    <div class="member-form-grid">
+      <!-- ===== ข้อมูลส่วนตัว ===== -->
+      <div>
+        <h4 class="form-section-title collapsible" onclick="toggleFormSection(this)">
+          ข้อมูลสมาชิก <span class="sec-chevron">▾</span>
+        </h4>
+        <div class="section-body">
+        <div class="form-grid">
+          <label>รหัสสมาชิก</label>
+          <input id="mm-code" type="text" placeholder="(auto MEM0001)" disabled />
+
+          <label>ชื่อ-สกุล *</label>
+          <input id="mm-fullname" type="text" placeholder="คุณ..." />
+
+          <label>ห้อง</label>
+          <input id="mm-room" type="text" placeholder="เช่น 2137" />
+
+          <label>ที่อยู่</label>
+          <textarea id="mm-address" rows="2"></textarea>
+
+          <label>เลขบัตร ปชช.</label>
+          <input id="mm-id-card" type="text" maxlength="20" />
+
+          <!-- เลขบัตร RFID — โชว์เฉพาะเมื่อมีทะเบียนประเภทมอเตอร์ไซค์ -->
+          <label id="mm-card-label" style="display:none">เลขบัตร RFID 🏍️</label>
+          <div id="mm-card-wrap" style="display:none; gap:6px; align-items:center">
+            <input id="mm-card-no" type="text" maxlength="64" style="flex:1"
+                   placeholder="กดปุ่ม “อ่านบัตร” แล้วแตะบัตร หรือพิมพ์เอง" />
+            <button class="btn btn-secondary btn-sm" type="button"
+                    onclick="readCardForMember()">📇 อ่านบัตร</button>
+          </div>
+
+          <label>เบอร์โทร</label>
+          <input id="mm-phone" type="text" />
+
+          <label>Email</label>
+          <input id="mm-email" type="email" />
+
+          <label>ระดับสมาชิก</label>
+          <select id="mm-type">
+            <option value="vip">🌟 VIP</option>
+            <option value="member" selected>👤 Member (รายเดือน)</option>
+            <option value="visitor">🚶 Visitor (ขาจร)</option>
+          </select>
+
+          <label>สถานะ</label>
+          <select id="mm-list-type">
+            <option value="allow">✓ Allow (อนุญาต)</option>
+            <option value="block">✗ Block (ห้าม)</option>
+          </select>
+
+          <label>วันที่เริ่ม</label>
+          <input id="mm-valid-from" type="datetime-local" />
+
+          <label>วันหมดอายุ</label>
+          <input id="mm-valid-to" type="datetime-local" />
+
+          <label>หมายเหตุ</label>
+          <textarea id="mm-note" rows="2"></textarea>
+        </div>
+        </div>
+      </div>
+
+      <!-- ===== รูปภาพ ===== -->
+      <div>
+        <h4 class="form-section-title collapsible" onclick="toggleFormSection(this)">
+          รูปภาพเจ้าของ <span class="sec-chevron">▾</span>
+        </h4>
+        <div class="section-body">
+        <div class="member-photo-box">
+          <img id="mm-photo-preview" src="" style="display:none" />
+          <div id="mm-photo-placeholder" class="photo-placeholder">
+            <svg width="64" height="64"><use href="#ic-camera"/></svg>
+            <div>ยังไม่ได้อัปโหลด</div>
+          </div>
+        </div>
+        <input id="mm-photo-file" type="file" accept="image/*"
+               onchange="onMemberPhotoChange(event)" style="margin-top:10px" />
+        <p class="muted" style="font-size:12px;margin-top:4px">ไฟล์ JPG/PNG ไม่เกิน 5MB</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ทะเบียนรถของสมาชิก ===== -->
+    <h4 class="form-section-title collapsible" style="margin-top:18px" onclick="toggleFormSection(this)">
+      ทะเบียนรถ <span class="muted" style="font-size:12px">(เพิ่มได้หลายคัน)</span>
+      <span class="sec-chevron">▾</span>
+    </h4>
+    <div class="section-body">
+    <table class="data-table member-plates-table">
+      <thead>
+        <tr>
+          <th style="width:40px">#</th>
+          <th>ทะเบียน *</th>
+          <th>จังหวัด</th>
+          <th>ประเภท</th>
+          <th>ยี่ห้อ</th>
+          <th>สี</th>
+          <th style="width:60px"></th>
+        </tr>
+      </thead>
+      <tbody id="mm-plates-body"></tbody>
+    </table>
+    <button class="btn btn-secondary btn-sm" onclick="addMemberPlateRow()" style="margin-top:8px">
+      + เพิ่มทะเบียน
+    </button>
+    </div>
+
+    <!-- datalist สำหรับช่วยเลือกยี่ห้อ/จังหวัด (พิมพ์เองได้) -->
+    <datalist id="vehicle-brand-list">
+      <option value="Toyota"></option><option value="Honda"></option>
+      <option value="Isuzu"></option><option value="Mitsubishi"></option>
+      <option value="Nissan"></option><option value="Mazda"></option>
+      <option value="Ford"></option><option value="Mercedes-Benz"></option>
+      <option value="BMW"></option><option value="MG"></option>
+      <option value="Suzuki"></option><option value="Hyundai"></option>
+      <option value="Kia"></option><option value="Yamaha"></option>
+      <option value="Vespa"></option><option value="อื่นๆ"></option>
+    </datalist>
+    <datalist id="province-list">
+      <option value="กรุงเทพมหานคร"></option><option value="นนทบุรี"></option>
+      <option value="ปทุมธานี"></option><option value="สมุทรปราการ"></option>
+      <option value="ชลบุรี"></option><option value="เชียงใหม่"></option>
+      <option value="นครราชสีมา"></option><option value="ขอนแก่น"></option>
+      <option value="ภูเก็ต"></option><option value="สงขลา"></option>
+    </datalist>
+
+    <div class="modal-actions" style="margin-top:18px">
+      <button class="btn btn-secondary" onclick="closeMemberModal()">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="submitMemberModal()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- modal: แจ้งอุปกรณ์เสีย -->
+<div id="equipment-modal" class="modal">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="exit-modal-header">
+      <h3 style="margin:0">แจ้งอุปกรณ์เสีย / ซ่อม</h3>
+      <button class="btn btn-secondary btn-sm" onclick="closeEquipmentModal()">✕ ปิด</button>
+    </div>
+    <div class="form-grid" style="margin-top:14px">
+      <label>อุปกรณ์ *</label>
+      <select id="eq-device">
+        <option value="กล้องเข้า">กล้องเข้า</option>
+        <option value="กล้องออก">กล้องออก</option>
+        <option value="ไม้กั้น">ไม้กั้น</option>
+        <option value="คอมพิวเตอร์/Server">คอมพิวเตอร์/Server</option>
+        <option value="เครื่องพิมพ์สลิป">เครื่องพิมพ์สลิป</option>
+        <option value="อื่นๆ">อื่นๆ</option>
+      </select>
+      <label>อาการ *</label>
+      <input id="eq-title" type="text" placeholder="เช่น ไม้กั้นไม่ยกขึ้น" />
+      <label>ความรุนแรง</label>
+      <select id="eq-severity">
+        <option value="low">ต่ำ</option>
+        <option value="medium" selected>กลาง</option>
+        <option value="high">สูง (ใช้งานไม่ได้)</option>
+      </select>
+      <label>รายละเอียด</label>
+      <textarea id="eq-note" rows="3"></textarea>
+    </div>
+    <div class="modal-actions" style="margin-top:18px">
+      <button class="btn btn-secondary" onclick="closeEquipmentModal()">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="submitEquipment()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- modal: เพิ่ม/แก้ไขผู้ใช้ -->
+<div id="user-modal" class="modal">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h3 id="user-modal-title">เพิ่มผู้ใช้</h3>
+    <div class="form-grid">
+      <label>ชื่อผู้ใช้ *</label>
+      <input id="u-username" type="text" placeholder="เช่น staff01" />
+      <label id="u-pass-label">รหัสผ่าน *</label>
+      <input id="u-password" type="password" placeholder="อย่างน้อย 4 ตัวอักษร" />
+      <label>ชื่อ-สกุล</label>
+      <input id="u-fullname" type="text" />
+      <label>บทบาท</label>
+      <select id="u-role">
+        <option value="user">User — พนักงานเก็บเงิน</option>
+        <option value="admin">Admin — ผู้ดูแลระบบ</option>
+      </select>
+      <label>กะการทำงาน</label>
+      <select id="u-shift">
+        <option value="day">🌞 กะเช้า (Day)</option>
+        <option value="night">🌙 กะดึก (Night)</option>
+      </select>
+      <label>สถานะ</label>
+      <select id="u-active">
+        <option value="true">ใช้งานอยู่</option>
+        <option value="false">ปิดใช้งาน</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeUserModal()">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="submitUserModal()">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<!-- ป้ายบอกจำนวนรถที่รอคิวเด้ง modal (เด้งทีละใบ กัน รปภ. ทำไม่ทัน) -->
+<div id="modal-queue-badge" class="modal-queue-badge" style="display:none"></div>
+<!-- VIP flash — โชว์เจ้าของ/ทะเบียน/ห้อง วาบขึ้นแล้วหายไป (ไม่บล็อกงาน) -->
+<div id="vip-flash" class="vip-flash"></div>
+
+<script src="/static/app.js?v=31"></script>
+<script src="/static/archive.js?v=1"></script>
+</body>
+</html>
